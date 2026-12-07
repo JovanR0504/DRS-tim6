@@ -1,0 +1,27 @@
+# Tajne – nikad u git
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / React
+node_modules/
+dist/
+*.log
+
+# Upload-ovane slike (lokalni razvoj)
+engine/uploads/
+
+# IDE / OS
+.idea/
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db
