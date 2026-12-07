@@ -52,6 +52,10 @@ Klijent priča **samo** sa Engine-om (REST + WebSocket). Samo Engine pristupa ba
 - Za svaku novu funkcionalnost napiši i pytest test, uključujući neispravan unos i greške.
 - Posle svake izmene ukratko navedi koje fajlove si promenio i zašto.
 - Rad ide na granu `feature/<opis>`, u `main` samo preko pull request-a koji je neko pregledao.
+- Kada je posao na grani gotov, predloži naslov i opis pull request-a prema šablonu
+  `.github/pull_request_template.md` (na osnovu `git log main..HEAD` i `git diff main`).
+  Ako je `gh` instaliran i korisnik to traži, PR se može otvoriti sa `gh pr create`.
+- Pre push-a uvek pitaj korisnika; push i spajanje u `main` su odluka člana tima.
 
 ## Komande
 - Ceo sistem: `docker compose up --build` (iz korena repoa)
