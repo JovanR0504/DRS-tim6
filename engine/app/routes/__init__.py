@@ -7,6 +7,8 @@ from flask import Flask
 
 
 def register_blueprints(app: Flask) -> None:
+    from app.routes.auth import bp as auth_bp
     from app.routes.health import bp as health_bp
 
     app.register_blueprint(health_bp)
+    app.register_blueprint(auth_bp)

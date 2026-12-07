@@ -42,11 +42,25 @@ class Config:
         minutes=int(os.environ.get("JWT_ACCESS_MINUTES", "60"))
     )
 
+    # Zaštita prijave (Redis): broj dozvoljenih promašaja i trajanje blokade
+    LOGIN_MAX_ATTEMPTS = int(os.environ.get("LOGIN_MAX_ATTEMPTS", "3"))
+    LOGIN_BLOCK_MINUTES = int(os.environ.get("LOGIN_BLOCK_MINUTES", "15"))
+
     # Adresa React klijenta – jedina dozvoljena za CORS i WebSocket
     CLIENT_URL = os.environ.get("CLIENT_URL", "http://localhost:5173")
 
 
 class TestConfig(Config):
-    """Konfiguracija za automatske testove (pytest)."""
+    """Konfiguracija za automatske testove (pytest).
+
+    Koristi posebnu bazu (TEST_DATABASE_URL) i Redis bazu 15, jer testovi
+    brišu podatke. Ako TEST_DATABASE_URL nije postavljen, testovi kojima
+    treba baza se preskaču.
+    """
 
     TESTING = True
+    # Namerno NIKAD ne pada nazad na DATABASE_URL: testovi brišu tabele.
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        "TEST_DATABASE_URL", "mysql+pymysql://nema:nema@localhost:1/nema_test_baze"
+    )
+    REDIS_URL = os.environ.get("TEST_REDIS_URL", "redis://localhost:6379/15")

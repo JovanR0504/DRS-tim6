@@ -13,6 +13,7 @@ services:
       - "3307:3306"   # 3307 na računaru, da ne smeta lokalno instaliranom MySQL-u
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro   # pravi i bazu <ime>_test za testove
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
