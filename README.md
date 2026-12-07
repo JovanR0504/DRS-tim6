@@ -53,5 +53,14 @@ docker-compose.yml   MySQL + Redis + Engine (+ Client)
    cd engine
    pipenv run pytest
    ```
+   Testovi koji koriste bazu rade nad posebnom bazom `ribolov_test` i Redis bazom 15
+   (podešava se u `.env`: `TEST_DATABASE_URL`, `TEST_REDIS_URL`). Ako MySQL/Redis nisu pokrenuti,
+   ti testovi se preskaču.
+
+   `ribolov_test` se pravi sama samo pri **prvom** pokretanju MySQL kontejnera. Ako ti je MySQL
+   pokrenut pre nego što je to dodato, napravi je jednom ručno (iz korena repoa):
+   ```
+   docker compose exec -T mysql sh -s < mysql-init/01-test-db.sh
+   ```
 
 MySQL je na računaru dostupan na portu **3307** (npr. za MySQL Workbench), Redis na 6379.
