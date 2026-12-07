@@ -25,4 +25,8 @@ def create_app(config_class=Config) -> Flask:
 
     register_blueprints(app)
 
+    from app.commands import register_commands
+
+    register_commands(app)
+
     return app

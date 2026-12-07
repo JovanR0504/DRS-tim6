@@ -1,11 +1,19 @@
 # DRS tim 6 – pravila projekta
 
-Ovaj fajl čitaju AI alati (Claude Code; za druge alate isti sadržaj važi kao AGENTS.md).
+Ovaj fajl čitaju AI alati (Claude Code direktno; Cursor, Antigravity i ostali preko AGENTS.md).
 Pravila važe za sve članove tima. Dopunjujte ga kada se dogovorite oko nečeg novog.
 
 ## Projekat
 Platforma za razmenu ribolovnih lokacija i ulova (DRS 2026/2027).
-Kratak pregled zahteva: `docs/specifikacija.md`. Podela rada: `docs/podela-rada.md`.
+
+Pre rada pročitaj:
+- `docs/specifikacija.md` – šta aplikacija treba da radi
+- `docs/podela-rada.md` – ko radi koji deo (pitaj korisnika koji deo on radi, ako to nije rekao)
+- `docs/status.md` – šta je gotovo, šta je u toku i šta drugi mogu da koriste
+- `docs/auth-api.md` – dogovor za prijavu, uloge i zaštitu ruta (koristi ova imena, ne izmišljaj svoja)
+
+Ne menjaj kod koji pripada delu drugog člana tima bez dogovora; ako ti nešto iz tuđeg dela treba,
+predloži izmenu korisniku umesto da je sam napraviš.
 
 Arhitektura: Client (React) ↔ Engine (Flask) ↔ MySQL / Redis / Open-Meteo.
 Klijent priča **samo** sa Engine-om (REST + WebSocket). Samo Engine pristupa bazi, Redis-u i vremenskom API-ju.
@@ -51,3 +59,5 @@ Klijent priča **samo** sa Engine-om (REST + WebSocket). Samo Engine pristupa ba
 - Engine lokalno: `cd engine` → `pipenv install --dev` → `pipenv run python run.py`
 - Testovi: `cd engine` → `pipenv run pytest`
 - Migracije: `cd engine` → `pipenv run flask db migrate -m "opis"` → `pipenv run flask db upgrade`
+  (Docker kontejner engine-a sam radi `db upgrade` pri pokretanju)
+- Admin nalog: `cd engine` → `pipenv run flask create-admin` (podaci iz `ADMIN_EMAIL`/`ADMIN_PASSWORD` u `.env`)

@@ -14,4 +14,5 @@ RUN pipenv install --system --deploy
 COPY . .
 
 EXPOSE 5000
-CMD ["python", "run.py"]
+# Pri svakom pokretanju baza se dovodi na poslednju migraciju, pa se pali server.
+CMD ["sh", "-c", "flask --app run.py db upgrade && python run.py"]
