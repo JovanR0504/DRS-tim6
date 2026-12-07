@@ -1,0 +1,6 @@
+# Isti krajevi linija (LF) za sve članove tima, bez obzira na OS.
+# Bitno za fajlove koji se izvršavaju u Docker (Linux) kontejnerima.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

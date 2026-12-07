@@ -1,0 +1,28 @@
+"""Engine servis – Flask app factory."""
+from flask import Flask
+
+from app.config import Config
+from app.extensions import cors, db, init_redis, jwt, migrate, socketio
+
+
+def create_app(config_class=Config) -> Flask:
+    app = Flask(__name__)
+    app.config.from_object(config_class)
+
+    # Povezivanje ekstenzija sa aplikacijom
+    db.init_app(app)
+    migrate.init_app(app, db)
+    jwt.init_app(app)
+    init_redis(app)
+    client_url = app.config["CLIENT_URL"]
+    cors.init_app(app, resources={r"/api/*": {"origins": [client_url]}})
+    socketio.init_app(app, cors_allowed_origins=[client_url], async_mode="threading")
+
+    # Modeli moraju biti uvezeni da bi ih Flask-Migrate video
+    from app import models  # noqa: F401
+
+    from app.routes import register_blueprints
+
+    register_blueprints(app)
+
+    return app

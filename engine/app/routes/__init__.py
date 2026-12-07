@@ -1,0 +1,12 @@
+"""REST API rute, organizovane kao Flask blueprint-i.
+
+Svaka celina ima svoj fajl (auth.py, users.py, locations.py...) i
+registruje se u register_blueprints. Sve rute počinju sa /api.
+"""
+from flask import Flask
+
+
+def register_blueprints(app: Flask) -> None:
+    from app.routes.health import bp as health_bp
+
+    app.register_blueprint(health_bp)
