@@ -3,3 +3,4 @@
 Svaki model ide u svoj fajl (npr. user.py, location.py) i uvozi se ovde,
 da bi ga Flask-Migrate pronašao pri `flask db migrate`.
 """
+from app.models.user import Gender, Role, User  # noqa: F401

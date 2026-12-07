@@ -51,3 +51,5 @@ Klijent priča **samo** sa Engine-om (REST + WebSocket). Samo Engine pristupa ba
 - Engine lokalno: `cd engine` → `pipenv install --dev` → `pipenv run python run.py`
 - Testovi: `cd engine` → `pipenv run pytest`
 - Migracije: `cd engine` → `pipenv run flask db migrate -m "opis"` → `pipenv run flask db upgrade`
+  (Docker kontejner engine-a sam radi `db upgrade` pri pokretanju)
+- Admin nalog: `cd engine` → `pipenv run flask create-admin` (podaci iz `ADMIN_EMAIL`/`ADMIN_PASSWORD` u `.env`)
