@@ -7,12 +7,16 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 |---|---|---|---|
 | Osnova repoa: struktura, docker-compose (MySQL, Redis, Engine), app factory, config | A | `main` | `/api/health`, `/api/health/ready` |
 | Pipfile.lock, pytest podešavanje | A | `main` | |
-| Model `User` + prva migracija + `flask create-admin` | A | `feature/auth` (PR) | Uloge: `fisherman`, `author`, `admin` |
+| Model `User` + prva migracija + `flask create-admin` | A | `main` | Uloge: `fisherman`, `author`, `admin` |
+| Registracija `POST /api/auth/register` | A | `feature/auth-registracija` (PR) | prema `auth-api.md` |
+| Prijava `POST /api/auth/login` (JWT) + Redis blokada posle 3 promašaja na 15 min | A | `feature/auth-registracija` (PR) | ključevi `login_fail:<email>`, `login_block:<email>` |
+| Posebna test baza `<ime>_test` za pytest | A | `feature/auth-registracija` (PR) | vidi README → Testovi |
 
 ## U toku
 | Šta | Ko | Grana |
 |---|---|---|
-| Registracija, prijava (JWT), Redis blokada, odjava, `role_required` | A | `feature/auth` |
+| Odjava (crna lista), `GET /api/auth/me`, `role_required`, `get_current_user` | A | sledeći PR |
+| Stranice Login i Register | A | posle React osnove |
 | React + Vite osnova | D | — |
 
 ## Spremno za korišćenje od strane drugih

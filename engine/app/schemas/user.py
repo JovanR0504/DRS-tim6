@@ -83,6 +83,25 @@ class RegisterSchema(Schema):
         }
 
 
+class LoginSchema(Schema):
+    """Podaci za prijavu. Format emaila se ovde ne proverava: pogrešan email je
+    samo neuspešna prijava (401) i računa se u pokušaje."""
+
+    error_messages = {"unknown": "Nepoznato polje.", "type": "Neispravan format podataka."}
+
+    email = fields.String(
+        required=True,
+        error_messages={**REQUIRED, "invalid": "Mora biti tekst."},
+        validate=validate.Length(min=1, error="Obavezno polje."),
+    )
+    password = fields.String(
+        required=True,
+        load_only=True,
+        error_messages={**REQUIRED, "invalid": "Mora biti tekst."},
+        validate=validate.Length(min=1, error="Obavezno polje."),
+    )
+
+
 class UserSchema(Schema):
     """Korisnik u JSON odgovorima. Nikad ne sadrži lozinku ni heš."""
 

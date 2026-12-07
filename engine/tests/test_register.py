@@ -119,3 +119,13 @@ def test_register_with_json_list_returns_400(db_client):
     response = db_client.post(URL, json=[valid_data()])
 
     assert response.status_code == 400
+
+
+def test_register_keeps_serbian_letters(db_client):
+    response = db_client.post(
+        URL, json=valid_data(first_name="Đorđe", last_name="Šćekić", street="Čika Ljubina")
+    )
+
+    assert response.status_code == 201
+    saved = User.query.filter_by(email="petar@example.com").one()
+    assert (saved.first_name, saved.last_name, saved.street) == ("Đorđe", "Šćekić", "Čika Ljubina")
