@@ -66,3 +66,48 @@ def db_app(_test_database):
 @pytest.fixture
 def db_client(db_app):
     return db_app.test_client()
+
+
+# ------------------------------------------------------------ pomoćne funkcije
+# Koriste ih testovi svih delova (B, C...) kada treba prijavljen korisnik sa ulogom.
+
+@pytest.fixture
+def make_user(db_app):
+    """Pravi korisnika direktno u test bazi: make_user(role=Role.AUTHOR)."""
+    from datetime import date
+
+    from app.models import Gender, Role, User
+
+    counter = {"n": 0}
+
+    def _make(role=Role.FISHERMAN, email=None, password="tajna123"):
+        counter["n"] += 1
+        user = User(
+            first_name="Test",
+            last_name=f"Korisnik{counter['n']}",
+            email=email or f"korisnik{counter['n']}@example.com",
+            date_of_birth=date(2000, 1, 1),
+            gender=Gender.OTHER,
+            country="Srbija",
+            street="Test",
+            street_number="1",
+            role=role,
+        )
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+        return user
+
+    return _make
+
+
+@pytest.fixture
+def auth_header():
+    """auth_header(user) -> {"Authorization": "Bearer <token>"} za tog korisnika."""
+    from flask_jwt_extended import create_access_token
+
+    def _header(user):
+        token = create_access_token(identity=str(user.id), additional_claims={"role": user.role.value})
+        return {"Authorization": f"Bearer {token}"}
+
+    return _header

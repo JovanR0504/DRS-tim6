@@ -6,24 +6,31 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | Šta | Ko | Gde | Napomena |
 |---|---|---|---|
 | Osnova repoa: struktura, docker-compose (MySQL, Redis, Engine), app factory, config | A | `main` | `/api/health`, `/api/health/ready` |
-| Pipfile.lock, pytest podešavanje | A | `main` | |
+| Pipfile.lock, pytest podešavanje, šablon za PR | A | `main` | |
 | Model `User` + prva migracija + `flask create-admin` | A | `main` | Uloge: `fisherman`, `author`, `admin` |
-| Registracija `POST /api/auth/register` | A | `feature/auth-registracija` (PR) | prema `auth-api.md` |
-| Prijava `POST /api/auth/login` (JWT) + Redis blokada posle 3 promašaja na 15 min | A | `feature/auth-registracija` (PR) | ključevi `login_fail:<email>`, `login_block:<email>` |
-| Posebna test baza `<ime>_test` za pytest | A | `feature/auth-registracija` (PR) | vidi README → Testovi |
+| Registracija `POST /api/auth/register` | A | `main` | prema `auth-api.md` |
+| Prijava `POST /api/auth/login` (JWT) + Redis blokada posle 3 promašaja na 15 min | A | `main` | ključevi `login_fail:<email>`, `login_block:<email>` |
+| Posebna test baza `<ime>_test` za pytest | A | `main` | vidi README → Testovi |
+| Odjava `POST /api/auth/logout` (crna lista u Redis-u), `GET /api/auth/me` | A | `feature/auth-odjava` (PR) | ključ `jwt_blacklist:<jti>`, TTL = preostalo trajanje tokena |
+| `role_required`, `get_current_user` (`app/security.py`) + test pomoćnici `make_user`, `auth_header` | A | `feature/auth-odjava` (PR) | **backend auth je kompletan** |
 
 ## U toku
 | Šta | Ko | Grana |
 |---|---|---|
-| Odjava (crna lista), `GET /api/auth/me`, `role_required`, `get_current_user` | A | sledeći PR |
 | Stranice Login i Register | A | posle React osnove |
 | React + Vite osnova | D | — |
 
 ## Spremno za korišćenje od strane drugih
 - **Model korisnika:** `from app.models import User, Role, Gender`
   - Spoljni ključ ka korisniku: `db.ForeignKey("users.id")`
-- **Auth (prijava, uloge):** dogovor je u [`auth-api.md`](auth-api.md).
-  Kod još nije gotov, ali se imena i oblik odgovora neće menjati, pa možete da pišete kod prema tome.
+- **Zaštita ruta:** `from app.security import role_required, get_current_user` i
+  `from flask_jwt_extended import jwt_required` – primeri u [`auth-api.md`](auth-api.md).
+- **Testovi sa prijavljenim korisnikom** (fixture-i iz `tests/conftest.py`):
+  ```python
+  def test_nesto(db_client, make_user, auth_header):
+      author = make_user(role=Role.AUTHOR)
+      response = db_client.post("/api/locations", json={...}, headers=auth_header(author))
+  ```
 
 ## Rokovi
 - **21.12.** kontrolna tačka: autentifikacija, upravljanje korisnicima, ribolovne lokacije.
