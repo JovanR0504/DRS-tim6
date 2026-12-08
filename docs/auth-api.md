@@ -67,7 +67,7 @@ Uvek `{"error": "<poruka na srpskom>"}`.
 - WebSocket (Flask-SocketIO): token se šalje pri povezivanju, `io(URL, { auth: { token } })`.
 
 ## Za backend (B, C): zaštita ruta
-Biće u `engine/app/security.py`:
+Nalazi se u `engine/app/security.py` (gotovo):
 
 ```python
 from flask_jwt_extended import jwt_required
@@ -95,4 +95,5 @@ def list_users():
 - `role_required(Role.AUTHOR, Role.ADMIN)` pušta bilo koju od navedenih uloga.
 - Provera „da li je ovo moja lokacija“ nije uloga; nju piše vlasnik te rute (npr. `location.author_id == user.id`, inače `403`).
 
-**Dok ovo ne bude gotovo:** pišite rute normalno sa ovim importima. Pre spajanja u `main` sačekajte da `feature/auth` bude spojen.
+- Uloga se čita iz baze pri svakom zahtevu: promena uloge ili brisanje naloga važi odmah, bez nove prijave.
+- Za testove: fixture-i `make_user(role=...)` i `auth_header(user)` iz `tests/conftest.py` (primer u `docs/status.md`).

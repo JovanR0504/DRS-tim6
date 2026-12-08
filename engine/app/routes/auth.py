@@ -1,8 +1,10 @@
 """Rute za autentifikaciju: /api/auth/... (dogovor: docs/auth-api.md)."""
 from flask import Blueprint, jsonify, request
+from flask_jwt_extended import get_jwt, jwt_required
 from marshmallow import ValidationError
 
 from app.schemas.user import LoginSchema, RegisterSchema, UserSchema, first_errors
+from app.security import get_current_user, revoke_token
 from app.services import auth_service
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -72,3 +74,17 @@ def login():
         ), 429
 
     return jsonify(access_token=token, user=user_schema.dump(user)), 200
+
+
+@bp.post("/logout")
+@jwt_required()
+def logout():
+    # Token ostaje na crnoj listi u Redis-u dok ne istekne; posle toga ga Redis sam briše.
+    revoke_token(get_jwt())
+    return jsonify(message="Uspešno ste se odjavili."), 200
+
+
+@bp.get("/me")
+@jwt_required()
+def me():
+    return jsonify(user=user_schema.dump(get_current_user())), 200

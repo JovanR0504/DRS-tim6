@@ -21,6 +21,9 @@ def create_app(config_class=Config) -> Flask:
     # Modeli moraju biti uvezeni da bi ih Flask-Migrate video
     from app import models  # noqa: F401
 
+    # Registruje JWT pravila: crna lista, učitavanje korisnika, poruke za 401
+    from app import security  # noqa: F401
+
     from app.routes import register_blueprints
 
     register_blueprints(app)
