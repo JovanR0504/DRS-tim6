@@ -42,6 +42,8 @@ services:
       REDIS_URL: redis://redis:6379/0
     ports:
       - "5000:5000"
+    volumes:
+      - uploads_data:/app/uploads   # slike ostaju i kad se kontejner ponovo napravi
     depends_on:
       mysql:
         condition: service_healthy
@@ -52,3 +54,4 @@ services:
 
 volumes:
   mysql_data:
+  uploads_data:
