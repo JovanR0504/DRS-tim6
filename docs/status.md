@@ -13,6 +13,7 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | Posebna test baza `<ime>_test` za pytest | A | `main` | vidi README → Testovi |
 | Odjava `POST /api/auth/logout` (crna lista u Redis-u), `GET /api/auth/me` | A | `feature/auth-odjava` (PR) | ključ `jwt_blacklist:<jti>`, TTL = preostalo trajanje tokena |
 | `role_required`, `get_current_user` (`app/security.py`) + test pomoćnici `make_user`, `auth_header` | A | `feature/auth-odjava` (PR) | **backend auth je kompletan** |
+| Izmena profila, promena lozinke, slika profila (11.12.) | B | `feature/profil` (PR) | backend; rute u [`profil-api.md`](profil-api.md) |
 
 ## U toku
 | Šta | Ko | Grana |
@@ -31,6 +32,9 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
       author = make_user(role=Role.AUTHOR)
       response = db_client.post("/api/locations", json={...}, headers=auth_header(author))
   ```
+
+- **Čuvanje slika** (posle spajanja `feature/profil`): `from app.services import image_service`
+  – primer u [`profil-api.md`](profil-api.md).
 
 ## Rokovi
 - **21.12.** kontrolna tačka: autentifikacija, upravljanje korisnicima, ribolovne lokacije.
