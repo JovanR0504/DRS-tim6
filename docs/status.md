@@ -14,6 +14,7 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | Odjava `POST /api/auth/logout` (crna lista u Redis-u), `GET /api/auth/me` | A | `feature/auth-odjava` (PR) | ključ `jwt_blacklist:<jti>`, TTL = preostalo trajanje tokena |
 | `role_required`, `get_current_user` (`app/security.py`) + test pomoćnici `make_user`, `auth_header` | A | `feature/auth-odjava` (PR) | **backend auth je kompletan** |
 | Izmena profila, promena lozinke, slika profila (11.12.) | B | `feature/profil` (PR) | backend; rute u [`profil-api.md`](profil-api.md) |
+| Zahtev za ulogu autora: slanje, admin lista, odobravanje i odbijanje (11.12.) | B | `feature/zahtev-za-autora` | backend; rute u [`zahtevi-za-autora-api.md`](zahtevi-za-autora-api.md); **nova migracija** |
 
 ## U toku
 | Šta | Ko | Grana |
