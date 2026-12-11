@@ -49,6 +49,14 @@ class Config:
     # Adresa React klijenta – jedina dozvoljena za CORS i WebSocket
     CLIENT_URL = os.environ.get("CLIENT_URL", "http://localhost:5173")
 
+    # Slike koje korisnici šalju; podrazumevano engine/uploads (u Docker-u /app/uploads)
+    UPLOAD_FOLDER = os.path.abspath(
+        os.environ.get("UPLOAD_FOLDER")
+        or os.path.join(os.path.dirname(__file__), os.pardir, "uploads")
+    )
+    # Najveći zahtev koji server uopšte prima; veći odbija sa 413
+    MAX_CONTENT_LENGTH = 5 * 1024 * 1024
+
 
 class TestConfig(Config):
     """Konfiguracija za automatske testove (pytest).
