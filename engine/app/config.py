@@ -49,6 +49,14 @@ class Config:
     # Adresa React klijenta – jedina dozvoljena za CORS i WebSocket
     CLIENT_URL = os.environ.get("CLIENT_URL", "http://localhost:5173")
 
+    # Imejl (šalje ga worker proces). Podrazumevano lokalni Mailpit bez lozinke.
+    MAIL_SERVER = os.environ.get("MAIL_SERVER") or "localhost"
+    MAIL_PORT = int(os.environ.get("MAIL_PORT") or "1025")
+    MAIL_USERNAME = os.environ.get("MAIL_USERNAME", "")
+    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
+    MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "0") == "1"
+    MAIL_FROM = os.environ.get("MAIL_FROM") or "no-reply@ribolov.local"
+
     # Slike koje korisnici šalju; podrazumevano engine/uploads (u Docker-u /app/uploads)
     UPLOAD_FOLDER = os.path.abspath(
         os.environ.get("UPLOAD_FOLDER")

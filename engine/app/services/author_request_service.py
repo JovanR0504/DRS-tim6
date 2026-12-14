@@ -2,6 +2,7 @@
 from app.extensions import db
 from app.models import AuthorRequest, RequestStatus, Role, User
 from app.models.user import _utc_now
+from app.services import email_service
 
 
 class PendingRequestExistsError(Exception):
@@ -67,6 +68,8 @@ def approve(request_id: int) -> AuthorRequest:
     # Uloga se čita iz baze pri svakom zahtevu, pa važi bez nove prijave.
     author_request.user.role = Role.AUTHOR
     db.session.commit()
+    # Tek posle commit-a: ne javlja se odluka koja nije sačuvana.
+    email_service.notify_author_decision(author_request)
     return author_request
 
 
@@ -76,4 +79,5 @@ def reject(request_id: int, reason: str) -> AuthorRequest:
     author_request.rejection_reason = reason
     author_request.decided_at = _utc_now()
     db.session.commit()
+    email_service.notify_author_decision(author_request)
     return author_request

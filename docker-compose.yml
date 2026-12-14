@@ -50,6 +50,31 @@ services:
       redis:
         condition: service_healthy
 
+  # Zaseban proces: uzima imejlove iz reda u Redis-u i šalje ih.
+  email-worker:
+    build: ./engine
+    command: python -m app.workers.email_worker
+    init: true   # da se proces odmah ugasi na "docker compose down"
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
+      REDIS_URL: redis://redis:6379/0
+      MAIL_SERVER: ${MAIL_SERVER:-mailpit}
+    depends_on:
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Lažni imejl server za razvoj: ništa ne šalje napolje, poruke se vide na :8025.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # pregled poruka u pregledaču
+      - "1025:1025"   # SMTP, za pokretanje worker-a van Docker-a
+
   # client: dodaje se kada se postavi React aplikacija (client/)
 
 volumes:
