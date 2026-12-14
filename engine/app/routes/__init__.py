@@ -7,6 +7,7 @@ from flask import Flask
 
 
 def register_blueprints(app: Flask) -> None:
+    from app.routes.admin_users import bp as admin_users_bp
     from app.routes.auth import bp as auth_bp
     from app.routes.author_requests import admin_bp as admin_author_requests_bp
     from app.routes.author_requests import bp as author_requests_bp
@@ -20,3 +21,4 @@ def register_blueprints(app: Flask) -> None:
     app.register_blueprint(uploads_bp)
     app.register_blueprint(author_requests_bp)
     app.register_blueprint(admin_author_requests_bp)
+    app.register_blueprint(admin_users_bp)
