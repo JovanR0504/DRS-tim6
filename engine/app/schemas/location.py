@@ -149,5 +149,32 @@ class LocationSchema(Schema):
     free = fields.Boolean()
     kid_friendly = fields.Boolean()
     permit_required = fields.Boolean()
+    average_rating = fields.Method("_average")
+    rating_count = fields.Integer()
     created_at = fields.DateTime(format="%Y-%m-%dT%H:%M:%S")
     updated_at = fields.DateTime(format="%Y-%m-%dT%H:%M:%S")
+
+    def _average(self, location):
+        return rating_summary(location)["average_rating"]
+
+
+def rating_summary(location) -> dict:
+    """Prosek (zaokružen na 2 decimale, null ako nema ocena) i broj ocena lokacije."""
+    average = location.average_rating
+    return {
+        "average_rating": round(float(average), 2) if average is not None else None,
+        "rating_count": location.rating_count or 0,
+    }
+
+
+class RatingSchema(Schema):
+    """Ocena koju korisnik daje lokaciji."""
+
+    error_messages = {"unknown": "Nepoznato polje.", "type": "Neispravan format podataka."}
+
+    value = fields.Integer(
+        required=True,
+        strict=True,  # 4.5 ili "4" nisu ispravna ocena
+        error_messages={**REQUIRED, "invalid": "Ocena mora biti ceo broj."},
+        validate=validate.Range(min=1, max=5, error="Ocena mora biti od 1 do 5."),
+    )
