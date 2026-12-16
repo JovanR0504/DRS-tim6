@@ -70,10 +70,26 @@ Sva polja iz tela zahteva, plus:
   "id": 1,
   "author": {"id": 2, "first_name": "Marko", "last_name": "Petrović", "profile_image": null},
   "image": null,
+  "average_rating": 4.33,
+  "rating_count": 3,
   "created_at": "2026-12-16T18:00:00",
   "updated_at": "2026-12-16T18:00:00"
 }
 ```
+
+`average_rating` je prosek ocena zaokružen na 2 decimale, ili `null` ako lokacija nema ocena.
+
+## Ocene
+| Metod i putanja | Ko sme | Telo zahteva | Uspešan odgovor |
+|---|---|---|---|
+| `GET /api/locations/<id>/rating` | prijavljen | — | `200` + `{"rating": 4}` ili `{"rating": null}` (moja ocena) |
+| `PUT /api/locations/<id>/rating` | prijavljen, **osim autora te lokacije** | `{"value": 1..5}` | `200` + `{"rating": 4, "average_rating": 4.33, "rating_count": 3}` |
+| `DELETE /api/locations/<id>/rating` | prijavljen | — | `200` + `{"rating": null, "average_rating": ..., "rating_count": ...}` |
+
+- Jedan korisnik ima jednu ocenu po lokaciji; ponovni `PUT` menja postojeću ocenu.
+- `value` mora biti ceo broj od 1 do 5 (`4.5` i `"4"` su `400`).
+- Autor ne ocenjuje sopstvenu lokaciju (odgovor asistenata): `403`. Drugi autori smeju da ocene tuđe lokacije.
+- Brisanje ocene koja ne postoji: `404`.
 
 ## Greške
 | Status | Kada |
@@ -84,5 +100,6 @@ Sva polja iz tela zahteva, plus:
 | `404` | lokacija ne postoji |
 
 ## Brisanje
-- Brisanje lokacije briše i njenu sliku sa diska, i njene ribe (a kasnije i ocene, omiljene i komentare) – `ON DELETE CASCADE`.
+- Brisanje lokacije briše i njenu sliku sa diska, njene ribe i ocene (a kasnije i omiljene i komentare) – `ON DELETE CASCADE`.
 - Dogovor sa B: kada admin obriše autora, brišu se i sve njegove lokacije.
+- Kada se obriše bilo koji korisnik, brišu se i njegove ocene (prosek lokacija se menja).
