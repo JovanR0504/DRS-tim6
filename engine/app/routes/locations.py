@@ -7,6 +7,7 @@ from app.schemas.location import LocationInputSchema, LocationSchema, LocationUp
 from app.schemas.user import first_errors
 from app.security import get_current_user, role_required
 from app.services import location_service as service
+from app.services.image_service import InvalidImageError
 
 bp = Blueprint("locations", __name__, url_prefix="/api/locations")
 
@@ -122,3 +123,30 @@ def delete_location(location_id):
     except SERVICE_ERRORS as err:
         return _service_error(err)
     return jsonify(message="Lokacija je obrisana."), 200
+
+
+# Slika lokacije: multipart/form-data, polje "image" (kao slika profila).
+
+@bp.put("/<int:location_id>/image")
+@role_required(Role.AUTHOR)
+def upload_image(location_id):
+    file = request.files.get("image")
+    if file is None:
+        return jsonify(error="Izaberite sliku (polje 'image')."), 400
+    try:
+        location = service.set_location_image(location_id, get_current_user(), file)
+    except SERVICE_ERRORS as err:
+        return _service_error(err)
+    except InvalidImageError as err:
+        return jsonify(error=str(err), fields={"image": str(err)}), 400
+    return jsonify(location=location_schema.dump(location)), 200
+
+
+@bp.delete("/<int:location_id>/image")
+@role_required(Role.AUTHOR)
+def delete_image(location_id):
+    try:
+        location = service.remove_location_image(location_id, get_current_user())
+    except SERVICE_ERRORS as err:
+        return _service_error(err)
+    return jsonify(location=location_schema.dump(location)), 200

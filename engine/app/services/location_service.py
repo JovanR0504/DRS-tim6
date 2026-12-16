@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models import Location, LocationFish, User
+from app.services import image_service
 
 
 class LocationNotFoundError(Exception):
@@ -86,5 +87,40 @@ def delete_location(location_id: int, user: User) -> None:
     """Briše lokaciju; ribe (i kasnije ocene, omiljene, komentari) briše baza (CASCADE)."""
     location = get_location(location_id)
     _check_author(location, user)
+    image = location.image
     db.session.delete(location)
     db.session.commit()
+    # Slika se briše tek kada je brisanje iz baze uspelo.
+    image_service.delete_image(image)
+
+
+def set_location_image(location_id: int, user: User, file) -> Location:
+    """Čuva novu sliku lokacije i briše prethodnu (InvalidImageError za loš fajl)."""
+    location = get_location(location_id)
+    _check_author(location, user)
+
+    old_image = location.image
+    new_image = image_service.save_image(file, "locations")
+    location.image = new_image
+    try:
+        db.session.commit()
+    except Exception:
+        # Ako upis u bazu ne uspe, nova slika ne sme da ostane na disku.
+        db.session.rollback()
+        image_service.delete_image(new_image)
+        raise
+
+    image_service.delete_image(old_image)
+    return location
+
+
+def remove_location_image(location_id: int, user: User) -> Location:
+    """Uklanja sliku lokacije (lokacija ostaje bez slike)."""
+    location = get_location(location_id)
+    _check_author(location, user)
+
+    old_image = location.image
+    location.image = None
+    db.session.commit()
+    image_service.delete_image(old_image)
+    return location
