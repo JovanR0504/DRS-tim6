@@ -6,6 +6,7 @@ Projekat iz predmeta Distribuirani računarski sistemi 2026/2027.
 - Podela rada: [docs/podela-rada.md](docs/podela-rada.md)
 - Status (šta je gotovo): [docs/status.md](docs/status.md)
 - Dogovor za auth (rute, uloge, zaštita): [docs/auth-api.md](docs/auth-api.md)
+- Odgovori asistenata: [docs/odgovori-asistenata.md](docs/odgovori-asistenata.md)
 - Pravila projekta (i za AI alate): [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md)
 
 ## Struktura

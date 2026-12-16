@@ -11,6 +11,7 @@ Pre rada pročitaj:
 - `docs/podela-rada.md` – ko radi koji deo (pitaj korisnika koji deo on radi, ako to nije rekao)
 - `docs/status.md` – šta je gotovo, šta je u toku i šta drugi mogu da koriste
 - `docs/auth-api.md` – dogovor za prijavu, uloge i zaštitu ruta (koristi ova imena, ne izmišljaj svoja)
+- `docs/odgovori-asistenata.md` – odgovori asistenata; **imaju prednost** nad našim pretpostavkama
 
 Ne menjaj kod koji pripada delu drugog člana tima bez dogovora; ako ti nešto iz tuđeg dela treba,
 predloži izmenu korisniku umesto da je sam napraviš.
@@ -34,6 +35,15 @@ Klijent priča **samo** sa Engine-om (REST + WebSocket). Samo Engine pristupa ba
 - `app/routes/` – blueprint-i, svi pod `/api/...`, registrovani u `routes/__init__.py`
 - `app/services/` – poslovna logika; rute su tanke i pozivaju servise
 - `app/workers/` – posao u zasebnim procesima (imejl, PDF, ocena prognoze)
+
+## Zahtevi asistenata (detalji u `docs/odgovori-asistenata.md`)
+- Zasebni procesi se rade bibliotekom **`multiprocessing`** (`Process`/`Pool`). Redis red, RQ ili Celery
+  smeju samo kao dodatak, nikad umesto `multiprocessing`.
+- Circuit breaker (stanja u Redis-u), keširanje, invalidacija keša i algoritam ocene prognoze pišemo sami –
+  ne gotova biblioteka.
+- Imejl na odbrani ide preko pravog SMTP-a (Gmail app password, Brevo...); Mailpit samo u razvoju.
+- Autor ne ocenjuje sopstvenu lokaciju.
+- Svako na odbrani mora da objasni bilo koji deo projekta: kod piši jednostavno i komentariši zašto.
 - `tests/` – pytest testovi
 
 ## Konvencije
