@@ -15,6 +15,7 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | `role_required`, `get_current_user` (`app/security.py`) + test pomoćnici `make_user`, `auth_header` | A | `feature/auth-odjava` (PR) | **backend auth je kompletan** |
 | Izmena profila, promena lozinke, slika profila (11.12.) | B | `feature/profil` (PR) | backend; rute u [`profil-api.md`](profil-api.md) |
 | Zahtev za ulogu autora: slanje, admin lista, odobravanje i odbijanje (11.12.) | B | `feature/zahtev-za-autora` | backend; rute u [`zahtevi-za-autora-api.md`](zahtevi-za-autora-api.md); **nova migracija** |
+| Admin: lista i brisanje korisnika (11.12.) | B | `feature/admin-korisnici` | backend; rute i pravilo za strane ključeve u [`admin-api.md`](admin-api.md) |
 
 ## U toku
 | Šta | Ko | Grana |
