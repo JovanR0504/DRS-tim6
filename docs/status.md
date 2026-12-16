@@ -11,18 +11,21 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | Registracija `POST /api/auth/register` | A | `main` | prema `auth-api.md` |
 | Prijava `POST /api/auth/login` (JWT) + Redis blokada posle 3 promašaja na 15 min | A | `main` | ključevi `login_fail:<email>`, `login_block:<email>` |
 | Posebna test baza `<ime>_test` za pytest | A | `main` | vidi README → Testovi |
-| Odjava `POST /api/auth/logout` (crna lista u Redis-u), `GET /api/auth/me` | A | `feature/auth-odjava` (PR) | ključ `jwt_blacklist:<jti>`, TTL = preostalo trajanje tokena |
-| `role_required`, `get_current_user` (`app/security.py`) + test pomoćnici `make_user`, `auth_header` | A | `feature/auth-odjava` (PR) | **backend auth je kompletan** |
-| Izmena profila, promena lozinke, slika profila (11.12.) | B | `feature/profil` (PR) | backend; rute u [`profil-api.md`](profil-api.md) |
-| Zahtev za ulogu autora: slanje, admin lista, odobravanje i odbijanje (11.12.) | B | `feature/zahtev-za-autora` | backend; rute u [`zahtevi-za-autora-api.md`](zahtevi-za-autora-api.md); **nova migracija** |
-| Admin: lista i brisanje korisnika (11.12.) | B | `feature/admin-korisnici` | backend; rute i pravilo za strane ključeve u [`admin-api.md`](admin-api.md) |
-| Imejl o odluci u zasebnom procesu (`email-worker` + Mailpit) (14.12.) | B | `feature/imejl` | `email_service.enqueue(...)` mogu da koriste i drugi; vidi [`imejl.md`](imejl.md) |
+| Odjava `POST /api/auth/logout` (crna lista u Redis-u), `GET /api/auth/me` | A | `main` | ključ `jwt_blacklist:<jti>`, TTL = preostalo trajanje tokena |
+| `role_required`, `get_current_user` (`app/security.py`) + test pomoćnici `make_user`, `auth_header` | A | `main` | **backend auth je kompletan** |
+| Izmena profila, promena lozinke, slika profila (11.12.) | B | `main` | backend; rute u [`profil-api.md`](profil-api.md) |
+| Zahtev za ulogu autora: slanje, admin lista, odobravanje i odbijanje (11.12.) | B | `main` | backend; rute u [`zahtevi-za-autora-api.md`](zahtevi-za-autora-api.md); **nova migracija** |
+| Admin: lista i brisanje korisnika (11.12.) | B | `main` | backend; rute i pravilo za strane ključeve u [`admin-api.md`](admin-api.md) |
+| Imejl o odluci u zasebnom procesu (`email-worker` + Mailpit) (14.12.) | B | `main` | `email_service.enqueue(...)` mogu da koriste i drugi; vidi [`imejl.md`](imejl.md) |
+| Podaci za demo: `flask seed` (admin, 3 autora, 5 ribolovaca, zahtevi u sva 3 stanja) (16.12.) | A | `feature/seed-podaci` (PR) | lozinka `Ribolov123`; svako dodaje svoje podatke u `app/seed.py` |
 
 ## U toku
 | Šta | Ko | Grana |
 |---|---|---|
 | Stranice Login i Register | A | posle React osnove |
-| React + Vite osnova | D | — |
+| React + Vite osnova (počinje 16.12.) | D | — |
+| WebSocket: admin vidi zahteve za autora u realnom vremenu | B | — |
+| Ribolovne lokacije (CRUD, ocene, omiljene, komentari) | C | — |
 
 ## Spremno za korišćenje od strane drugih
 - **Model korisnika:** `from app.models import User, Role, Gender`

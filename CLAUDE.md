@@ -65,3 +65,5 @@ Klijent priča **samo** sa Engine-om (REST + WebSocket). Samo Engine pristupa ba
 - Migracije: `cd engine` → `pipenv run flask db migrate -m "opis"` → `pipenv run flask db upgrade`
   (Docker kontejner engine-a sam radi `db upgrade` pri pokretanju)
 - Admin nalog: `cd engine` → `pipenv run flask create-admin` (podaci iz `ADMIN_EMAIL`/`ADMIN_PASSWORD` u `.env`)
+- Podaci za demo: `cd engine` → `pipenv run flask seed` (admin + 3 autora + 5 ribolovaca + zahtevi; lozinka `Ribolov123`).
+  Novi podaci (lokacije, ulovi...) se dodaju u `app/seed.py` kao nova funkcija; seed se sme pokrenuti više puta.
