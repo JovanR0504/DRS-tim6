@@ -9,6 +9,8 @@ Dopuna uz [`auth-api.md`](auth-api.md): format grešaka je isti. Pravi ih član 
 | `POST /api/locations` | autor | JSON, vidi ispod | `201` + `{"location": <Lokacija>}` |
 | `PATCH /api/locations/<id>` | autor **te** lokacije | JSON, samo polja koja se menjaju | `200` + `{"location": <Lokacija>}` |
 | `DELETE /api/locations/<id>` | autor **te** lokacije | — | `200` + `{"message": "..."}` |
+| `PUT /api/locations/<id>/image` | autor **te** lokacije | `multipart/form-data`, polje `image` | `200` + `{"location": <Lokacija>}` |
+| `DELETE /api/locations/<id>/image` | autor **te** lokacije | — | `200` + `{"location": <Lokacija>}` (`image` je `null`) |
 
 **Filteri za listu** (svi opcioni, mogu zajedno): `?q=` deo naziva, `?water_type=`, `?difficulty=`,
 `?author_id=`, `?fish=` tačan naziv ribe. Neispravna vrednost filtera je `400`.
@@ -51,7 +53,15 @@ Dopuna uz [`auth-api.md`](auth-api.md): format grešaka je isti. Pravi ih član 
 - Sva polja osim oznaka su obavezna pri dodavanju. Razmaci na krajevima teksta se uklanjaju.
 - Nepoznato polje (npr. `author_id`, `image`) je `400`: autor je uvek prijavljeni korisnik.
 - Pri izmeni važe ista pravila; `fish_species`, ako se pošalje, **zamenjuje** celu listu.
-- Slika lokacije se šalje posebnom rutom (sledeći korak).
+- Slika lokacije se šalje posebnom rutom, posle dodavanja (vidi ispod).
+
+## Slika lokacije
+- Ista pravila kao za sliku profila ([`profil-api.md`](profil-api.md)): JPG, PNG ili WEBP do 2 MB,
+  tip se proverava po sadržaju fajla.
+- Nova slika zamenjuje staru (stara se briše sa diska).
+- `image` je putanja, npr. `/api/uploads/locations/ab12….jpg`, ili `null`; klijent dodaje adresu
+  Engine-a ispred: `<img src={API_URL + location.image}>`.
+- Forma u React-u: prvo `POST /api/locations` (JSON), pa sa dobijenim `id` `PUT .../image` (`FormData`).
 
 ## `<Lokacija>` – oblik u odgovorima
 Sva polja iz tela zahteva, plus:
@@ -74,5 +84,5 @@ Sva polja iz tela zahteva, plus:
 | `404` | lokacija ne postoji |
 
 ## Brisanje
-- Brisanje lokacije briše i njene ribe (a kasnije i ocene, omiljene i komentare) – `ON DELETE CASCADE`.
+- Brisanje lokacije briše i njenu sliku sa diska, i njene ribe (a kasnije i ocene, omiljene i komentare) – `ON DELETE CASCADE`.
 - Dogovor sa B: kada admin obriše autora, brišu se i sve njegove lokacije.

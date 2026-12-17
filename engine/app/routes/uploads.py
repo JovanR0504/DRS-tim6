@@ -10,7 +10,7 @@ from werkzeug.exceptions import NotFound
 bp = Blueprint("uploads", __name__, url_prefix="/api/uploads")
 
 # Nova vrsta slika (npr. "locations") dodaje se ovde.
-CATEGORIES = {"profiles"}
+CATEGORIES = {"profiles", "locations"}
 
 
 @bp.get("/<category>/<filename>")
