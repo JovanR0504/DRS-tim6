@@ -5,4 +5,5 @@ da bi ga Flask-Migrate pronašao pri `flask db migrate`.
 """
 from app.models.author_request import AuthorRequest, RequestStatus  # noqa: F401
 from app.models.location import Difficulty, Location, LocationFish, WaterType  # noqa: F401
+from app.models.location_rating import LocationRating  # noqa: F401
 from app.models.user import Gender, Role, User  # noqa: F401
