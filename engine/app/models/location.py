@@ -88,8 +88,18 @@ class Location(db.Model):
 
     @fish_species.setter
     def fish_species(self, names: list[str]) -> None:
-        """Zamenjuje listu ciljnih riba (koristi se pri dodavanju i izmeni)."""
-        self.fish = [LocationFish(species=name) for name in names]
+        """Zamenjuje listu ciljnih riba (koristi se pri dodavanju i izmeni).
+
+        Riba koja ostaje zadržava svoj red u bazi. Kada bi se pravio nov red, SQLAlchemy
+        bi upisao novi pre brisanja starog i prekršio unique (location_id, species).
+        """
+        existing = {f.species.casefold(): f for f in self.fish}
+        new_fish = []
+        for name in names:
+            fish = existing.pop(name.casefold(), None) or LocationFish()
+            fish.species = name  # može se promeniti samo veličina slova
+            new_fish.append(fish)
+        self.fish = new_fish
 
     def __repr__(self) -> str:
         return f"<Location {self.id} {self.name!r}>"

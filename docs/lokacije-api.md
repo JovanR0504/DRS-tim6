@@ -1,0 +1,78 @@
+# Ribolovne lokacije – rute
+
+Dopuna uz [`auth-api.md`](auth-api.md): format grešaka je isti. Pravi ih član C.
+
+| Metod i putanja | Ko sme | Telo zahteva | Uspešan odgovor |
+|---|---|---|---|
+| `GET /api/locations` | svi (i neprijavljeni) | — | `200` + `{"locations": [<Lokacija>, ...]}`, najnovije prve |
+| `GET /api/locations/<id>` | svi (i neprijavljeni) | — | `200` + `{"location": <Lokacija>}` |
+| `POST /api/locations` | autor | JSON, vidi ispod | `201` + `{"location": <Lokacija>}` |
+| `PATCH /api/locations/<id>` | autor **te** lokacije | JSON, samo polja koja se menjaju | `200` + `{"location": <Lokacija>}` |
+| `DELETE /api/locations/<id>` | autor **te** lokacije | — | `200` + `{"message": "..."}` |
+
+**Filteri za listu** (svi opcioni, mogu zajedno): `?q=` deo naziva, `?water_type=`, `?difficulty=`,
+`?author_id=`, `?fish=` tačan naziv ribe. Neispravna vrednost filtera je `400`.
+
+## Telo zahteva (dodavanje)
+```json
+{
+  "name": "Dunav kod Banatske Palanke",
+  "latitude": 44.8234,
+  "longitude": 21.3412,
+  "water_type": "river",
+  "fish_species": ["šaran", "smuđ"],
+  "season": "proleće i jesen",
+  "time_of_day": "rano jutro",
+  "trip_duration": "pola dana",
+  "difficulty": "intermediate",
+  "recommended_anglers": 2,
+  "equipment": "feeder štap, crvi",
+  "technique": "zabaciti uz ivicu matice",
+  "night_fishing": true,
+  "free": false,
+  "kid_friendly": false,
+  "permit_required": true
+}
+```
+
+| Polje | Pravilo |
+|---|---|
+| `name` | 1–120 karaktera |
+| `latitude` / `longitude` | broj, −90..90 / −180..180 |
+| `water_type` | `river` \| `lake` \| `canal` \| `sea` \| `gravel_pit` \| `other` |
+| `fish_species` | lista od 1 do 10 naziva (svaki 1–60), bez ponavljanja (velika/mala slova se ne razlikuju) |
+| `season`, `time_of_day` | 1–100 karaktera |
+| `trip_duration` | 1–50 karaktera |
+| `difficulty` | `beginner` \| `intermediate` \| `advanced` |
+| `recommended_anglers` | ceo broj 1–50 |
+| `equipment`, `technique` | 1–2000 karaktera |
+| `night_fishing`, `free`, `kid_friendly`, `permit_required` | `true`/`false`, opciono (podrazumevano `false`) |
+
+- Sva polja osim oznaka su obavezna pri dodavanju. Razmaci na krajevima teksta se uklanjaju.
+- Nepoznato polje (npr. `author_id`, `image`) je `400`: autor je uvek prijavljeni korisnik.
+- Pri izmeni važe ista pravila; `fish_species`, ako se pošalje, **zamenjuje** celu listu.
+- Slika lokacije se šalje posebnom rutom (sledeći korak).
+
+## `<Lokacija>` – oblik u odgovorima
+Sva polja iz tela zahteva, plus:
+```json
+{
+  "id": 1,
+  "author": {"id": 2, "first_name": "Marko", "last_name": "Petrović", "profile_image": null},
+  "image": null,
+  "created_at": "2026-12-16T18:00:00",
+  "updated_at": "2026-12-16T18:00:00"
+}
+```
+
+## Greške
+| Status | Kada |
+|---|---|
+| `400` | neispravan unos; `"fields": {"latitude": "..."}` po poljima |
+| `401` | nije prijavljen (dodavanje, izmena, brisanje) |
+| `403` | nije autor, ili menja/briše tuđu lokaciju |
+| `404` | lokacija ne postoji |
+
+## Brisanje
+- Brisanje lokacije briše i njene ribe (a kasnije i ocene, omiljene i komentare) – `ON DELETE CASCADE`.
+- Dogovor sa B: kada admin obriše autora, brišu se i sve njegove lokacije.
