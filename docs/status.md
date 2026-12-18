@@ -18,16 +18,19 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | Admin: lista i brisanje korisnika (11.12.) | B | `main` | backend; rute i pravilo za strane ključeve u [`admin-api.md`](admin-api.md) |
 | Imejl o odluci u zasebnom procesu (`email-worker` + Mailpit) (14.12.) | B | `main` | `email_service.enqueue(...)` mogu da koriste i drugi; vidi [`imejl.md`](imejl.md) |
 | Podaci za demo: `flask seed` (admin, 3 autora, 5 ribolovaca, zahtevi u sva 3 stanja) (16.12.) | A | `feature/seed-podaci` (PR) | lozinka `Ribolov123`; svako dodaje svoje podatke u `app/seed.py` |
+| React + Vite osnova: rutiranje, layout, API klijent sa JWT-om, zaštićene rute po ulozi, Dockerfile klijenta (18.12.) | D | `feature/client-osnova` (PR) | uputstvo u [`client/README.md`](../client/README.md); stranice su za sada privremene (`PlaceholderPage`) |
 
 ## U toku
 | Šta | Ko | Grana |
 |---|---|---|
 | Stranice Login i Register | A | posle React osnove |
-| React + Vite osnova (počinje 16.12.) | D | — |
 | WebSocket: admin vidi zahteve za autora u realnom vremenu | B | — |
 | Ribolovne lokacije (CRUD, ocene, omiljene, komentari) | C | — |
 
 ## Spremno za korišćenje od strane drugih
+- **Frontend** (posle spajanja `feature/client-osnova`): `api.get/post/...` iz `client/src/api/client.js`,
+  `useAuth()`, `ROLES`, `imageUrl()`, provere iz `utils/validation.js`. Rute i zaštita već postoje u `App.jsx`;
+  svoju stranicu ubaci umesto `PlaceholderPage` – detalji u [`client/README.md`](../client/README.md).
 - **Model korisnika:** `from app.models import User, Role, Gender`
   - Spoljni ključ ka korisniku: `db.ForeignKey("users.id")`
 - **Zaštita ruta:** `from app.security import role_required, get_current_user` i
