@@ -1,9 +1,43 @@
-// Početna verzija: samo provera da React radi. Rute dolaze u sledećim koracima.
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout.jsx'
+import ProtectedRoute from './auth/ProtectedRoute.jsx'
+import { ROLES } from './auth/roles.js'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import PlaceholderPage from './pages/PlaceholderPage.jsx'
+
+// Sve rute aplikacije na jednom mestu.
+// Nova stranica: napravi komponentu u src/pages/ i zameni odgovarajući PlaceholderPage.
 export default function App() {
   return (
-    <main className="container">
-      <h1>Ribolov</h1>
-      <p className="muted">Platforma za razmenu ribolovnih lokacija i ulova.</p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Navigate to="/locations" replace />} />
+
+        {/* Javne stranice (i neprijavljeni) */}
+        <Route path="login" element={<PlaceholderPage title="Prijava" owner="A" />} />
+        <Route path="register" element={<PlaceholderPage title="Registracija" owner="A" />} />
+        <Route path="locations" element={<PlaceholderPage title="Lokacije" owner="C" />} />
+        <Route path="locations/:id" element={<PlaceholderPage title="Detalji lokacije" owner="C" />} />
+
+        {/* Bilo koji prijavljen korisnik */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="profile" element={<PlaceholderPage title="Moj profil" owner="B" />} />
+        </Route>
+
+        {/* Samo autor (izmenu tuđe lokacije odbija Engine sa 403) */}
+        <Route element={<ProtectedRoute roles={[ROLES.AUTHOR]} />}>
+          <Route path="locations/new" element={<PlaceholderPage title="Nova lokacija" owner="C" />} />
+          <Route path="locations/:id/edit" element={<PlaceholderPage title="Izmena lokacije" owner="C" />} />
+        </Route>
+
+        {/* Samo administrator */}
+        <Route path="admin" element={<ProtectedRoute roles={[ROLES.ADMIN]} />}>
+          <Route path="users" element={<PlaceholderPage title="Korisnici" owner="B" />} />
+          <Route path="author-requests" element={<PlaceholderPage title="Zahtevi za autora" owner="B" />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }
