@@ -75,7 +75,19 @@ services:
       - "8025:8025"   # pregled poruka u pregledaču
       - "1025:1025"   # SMTP, za pokretanje worker-a van Docker-a
 
-  # client: dodaje se kada se postavi React aplikacija (client/)
+  # React klijent: build u Node-u, servira ga nginx. Otvara se na http://localhost:5173
+  # (ista adresa kao CLIENT_URL, pa CORS i WebSocket rade).
+  client:
+    build:
+      context: ./client
+      args:
+        # Adresa Engine-a kako je vidi PREGLEDAČ (ne Docker mreža), zato nije "engine:5000"
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5000}
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - engine
 
 volumes:
   mysql_data:
