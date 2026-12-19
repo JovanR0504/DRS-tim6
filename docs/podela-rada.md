@@ -7,7 +7,7 @@ Svako radi svoju celinu i na backendu i na frontendu, da bi mogao sam da je odbr
 | **A – infrastruktura + auth** (Jovan) | Osnova repoa (struktura, docker-compose, app factory, config), model User, registracija, prijava (JWT), Redis blokada posle 3 neuspešne prijave, odjava (crna lista), dekoratori za uloge; stranice Login/Register | Redis keš (popularne lokacije, top autori, TTL, invalidacija), admin statistika, PDF izveštaj u zasebnom procesu |
 | **B – korisnici + admin** | Izmena profila i slika, zahtev za ulogu autora, admin (lista/brisanje korisnika, odobri/odbij sa razlogom), imejl u zasebnom procesu, WebSocket za zahteve; frontend za sve to | Dnevnik ulova, praćenje lokacije + WebSocket obaveštenja, profil autora |
 | **C – lokacije** | Model lokacije, CRUD samo za autora, validacija, slika, ocene, omiljene, osnovni komentari; frontend lista/detalji/forma | Komentari + imejl autoru, podaci za testiranje (seed), testovi |
-| **D – frontend osnova + prognoza** | Prvo: React + Vite, rutiranje, layout, API klijent sa JWT-om, zaštićene rute po ulozi, Dockerfile za klijent; zatim pomaže C-u oko frontenda | Prognoza (Open-Meteo, timeout, circuit breaker, keš rezerva, algoritam u worker procesu), Docker za sve i pokretanje na više računara |
+| **D – frontend osnova + prognoza** (Lazar) | Prvo: React + Vite, rutiranje, layout, API klijent sa JWT-om, zaštićene rute po ulozi, Dockerfile za klijent; zatim pomaže C-u oko frontenda | Prognoza (Open-Meteo, timeout, circuit breaker, keš rezerva, algoritam u worker procesu), Docker za sve i pokretanje na više računara |
 
 ## Raspored do kontrolne tačke
 - **7–9.12.** A: osnova backenda u `main`. D: osnova frontenda u `main`. B i C u međuvremenu modeluju tabele.
