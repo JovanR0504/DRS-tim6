@@ -72,6 +72,7 @@ Sva polja iz tela zahteva, plus:
   "image": null,
   "average_rating": 4.33,
   "rating_count": 3,
+  "favorite_count": 5,
   "created_at": "2026-12-16T18:00:00",
   "updated_at": "2026-12-16T18:00:00"
 }
@@ -91,6 +92,20 @@ Sva polja iz tela zahteva, plus:
 - Autor ne ocenjuje sopstvenu lokaciju (odgovor asistenata): `403`. Drugi autori smeju da ocene tuđe lokacije.
 - Brisanje ocene koja ne postoji: `404`.
 
+## Omiljene
+| Metod i putanja | Ko sme | Uspešan odgovor |
+|---|---|---|
+| `GET /api/locations/favorites` | prijavljen | `200` + `{"locations": [<Lokacija>, ...]}` – moje omiljene, poslednje dodata prva |
+| `GET /api/locations/<id>/favorite` | prijavljen | `200` + `{"favorite": true}` ili `false` |
+| `PUT /api/locations/<id>/favorite` | prijavljen, **osim autora te lokacije** | `200` + `{"favorite": true, "favorite_count": 5}` |
+| `DELETE /api/locations/<id>/favorite` | prijavljen | `200` + `{"favorite": false, "favorite_count": 4}` |
+
+- Telo zahteva se ne šalje.
+- `PUT` i `DELETE` se smeju ponoviti: dodavanje već omiljene ili uklanjanje lokacije koja nije
+  omiljena nije greška, pa dugme na klijentu samo šalje jedno ili drugo.
+- Autor ne dodaje sopstvenu lokaciju u omiljene (`403`): specifikacija kaže „ostali korisnici“, a broj
+  omiljenih utiče na listu najpopularnijih lokacija.
+
 ## Greške
 | Status | Kada |
 |---|---|
@@ -100,6 +115,6 @@ Sva polja iz tela zahteva, plus:
 | `404` | lokacija ne postoji |
 
 ## Brisanje
-- Brisanje lokacije briše i njenu sliku sa diska, njene ribe i ocene (a kasnije i omiljene i komentare) – `ON DELETE CASCADE`.
+- Brisanje lokacije briše i njenu sliku sa diska, njene ribe, ocene i oznake „omiljena“ (a kasnije i komentare) – `ON DELETE CASCADE`.
 - Dogovor sa B: kada admin obriše autora, brišu se i sve njegove lokacije.
-- Kada se obriše bilo koji korisnik, brišu se i njegove ocene (prosek lokacija se menja).
+- Kada se obriše bilo koji korisnik, brišu se i njegove ocene i omiljene (prosek i broj omiljenih se menjaju).
