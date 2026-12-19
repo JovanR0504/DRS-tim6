@@ -3,6 +3,7 @@ import Layout from './components/Layout.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import { ROLES } from './auth/roles.js'
 import LocationDetailPage from './pages/LocationDetailPage.jsx'
+import LocationFormPage from './pages/LocationFormPage.jsx'
 import LocationListPage from './pages/LocationListPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -30,8 +31,8 @@ export default function App() {
 
         {/* Samo autor (izmenu tuđe lokacije odbija Engine sa 403) */}
         <Route element={<ProtectedRoute roles={[ROLES.AUTHOR]} />}>
-          <Route path="locations/new" element={<PlaceholderPage title="Nova lokacija" owner="C" />} />
-          <Route path="locations/:id/edit" element={<PlaceholderPage title="Izmena lokacije" owner="C" />} />
+          <Route path="locations/new" element={<LocationFormPage />} />
+          <Route path="locations/:id/edit" element={<LocationFormPage />} />
         </Route>
 
         {/* Samo administrator */}
