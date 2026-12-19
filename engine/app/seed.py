@@ -12,7 +12,10 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from app.extensions import db
-from app.models import AuthorRequest, Gender, RequestStatus, Role, User
+from app.models import (
+    AuthorRequest, Difficulty, Gender, Location, LocationComment, LocationFavorite,
+    LocationRating, RequestStatus, Role, User, WaterType,
+)
 from app.models.user import _utc_now
 
 # Svi demo nalozi imaju istu lozinku (nije tajna – samo za demo).
@@ -49,6 +52,10 @@ def seed_database(password: str = DEFAULT_PASSWORD) -> SeedResult:
     result = SeedResult()
     users = _seed_users(password, result)
     _seed_author_requests(users, result)
+    locations = _seed_locations(users, result)
+    _seed_ratings(users, locations, result)
+    _seed_favorites(users, locations, result)
+    _seed_comments(users, locations, result)
     db.session.commit()
     return result
 
@@ -104,3 +111,183 @@ def _seed_author_requests(users: dict, result: SeedResult) -> None:
             decided_at=None if status == RequestStatus.PENDING else created_at + timedelta(days=1),
         ))
         result.created.append(f"zahtev {status.value} za {email}")
+
+
+# Demo lokacije (deo C). Ključ za proveru "već postoji" je (autor, naziv).
+# Koordinate su približne, za prikaz na odbrani.
+DEMO_LOCATIONS = [
+    {
+        "author": "marko.petrovic@ribolov.local",
+        "name": "Dunav kod Banatske Palanke",
+        "latitude": 44.823, "longitude": 21.341, "water_type": WaterType.RIVER,
+        "fish_species": ["šaran", "smuđ", "som"],
+        "season": "proleće i jesen", "time_of_day": "rano jutro", "trip_duration": "pola dana",
+        "difficulty": Difficulty.INTERMEDIATE, "recommended_anglers": 2,
+        "equipment": "Feeder štap 3,6 m, hranilica 60 g, crvi i kukuruz.",
+        "technique": "Zabaciti 30–40 m u matici, hraniti na isto mesto svakih 10 minuta.",
+        "night_fishing": True, "permit_required": True,
+    },
+    {
+        "author": "marko.petrovic@ribolov.local",
+        "name": "Srebrno jezero – plaža",
+        "latitude": 44.765, "longitude": 21.423, "water_type": WaterType.LAKE,
+        "fish_species": ["šaran", "babuška", "deverika"],
+        "season": "leto", "time_of_day": "veče", "trip_duration": "ceo dan",
+        "difficulty": Difficulty.BEGINNER, "recommended_anglers": 4,
+        "equipment": "Plovak 2 g, udica br. 12, kukuruz i hleb.",
+        "technique": "Pecati sa obale pored plaže, dubina 1,5–2 m, mamac blizu dna.",
+        "free": True, "kid_friendly": True,
+    },
+    {
+        "author": "jelena.ilic@ribolov.local",
+        "name": "Kanal DTD kod Bačkog Jarka",
+        "latitude": 45.367, "longitude": 19.866, "water_type": WaterType.CANAL,
+        "fish_species": ["smuđ", "štuka"],
+        "season": "jesen i zima", "time_of_day": "rano jutro", "trip_duration": "pola dana",
+        "difficulty": Difficulty.ADVANCED, "recommended_anglers": 2,
+        "equipment": "Spinning štap 2,4 m, gumene varalice 8–10 cm, džig glava 10–14 g.",
+        "technique": "Vući varalicu uz dno skokovima, uz ivicu kanala i oko mosta.",
+        "permit_required": True,
+    },
+    {
+        "author": "jelena.ilic@ribolov.local",
+        "name": "Tisa kod Titela",
+        "latitude": 45.206, "longitude": 20.297, "water_type": WaterType.RIVER,
+        "fish_species": ["som", "kečiga", "bucov"],
+        "season": "leto", "time_of_day": "noć", "trip_duration": "više dana",
+        "difficulty": Difficulty.ADVANCED, "recommended_anglers": 3,
+        "equipment": "Jak štap za soma, upredena struna 0,40, bućka, glista i pijavica.",
+        "technique": "Iz čamca, bućkanjem privući soma; mamac na 3–5 m dubine.",
+        "night_fishing": True, "permit_required": True,
+    },
+    {
+        "author": "dragan.saric@ribolov.local",
+        "name": "Šljunkara Ada Ciganlija",
+        "latitude": 44.787, "longitude": 20.412, "water_type": WaterType.GRAVEL_PIT,
+        "fish_species": ["šaran", "amur"],
+        "season": "proleće", "time_of_day": "popodne", "trip_duration": "pola dana",
+        "difficulty": Difficulty.INTERMEDIATE, "recommended_anglers": 2,
+        "equipment": "Šaranski štap, boile 20 mm, PVA kesice.",
+        "technique": "Postaviti mamac uz rub trske, strpljivo čekati na signalizator.",
+        "free": True,
+    },
+    {
+        "author": "dragan.saric@ribolov.local",
+        "name": "Bokokotorski zaliv – Perast",
+        "latitude": 42.486, "longitude": 18.698, "water_type": WaterType.SEA,
+        "fish_species": ["brancin", "orada", "lubin"],
+        "season": "jesen", "time_of_day": "zalazak sunca", "trip_duration": "pola dana",
+        "difficulty": Difficulty.INTERMEDIATE, "recommended_anglers": 2,
+        "equipment": "Morski spinning štap, voblere 9–12 cm, sardela za mamac.",
+        "technique": "Sa rive bacati vobler paralelno obali, sporo vući u sumrak.",
+        "night_fishing": True, "free": True, "kid_friendly": True,
+    },
+]
+
+
+def _seed_locations(users: dict, result: SeedResult) -> dict:
+    """Pravi demo lokacije. Vraća {naziv: Location}."""
+    locations = {}
+    for data in DEMO_LOCATIONS:
+        data = dict(data)  # kopija, da pop ne menja DEMO_LOCATIONS
+        author = users[data.pop("author")]
+        location = Location.query.filter_by(author_id=author.id, name=data["name"]).first()
+        if location:
+            result.skipped.append(f"lokacija {data['name']}")
+        else:
+            location = Location(author=author, **data)
+            db.session.add(location)
+            result.created.append(f"lokacija {data['name']}")
+        locations[location.name] = location
+    db.session.flush()
+    return locations
+
+
+# Kratka imena demo korisnika, da tabele ispod budu pregledne.
+_U = {
+    "marko": "marko.petrovic@ribolov.local",
+    "jelena": "jelena.ilic@ribolov.local",
+    "dragan": "dragan.saric@ribolov.local",
+    "nikola": "nikola.jovanovic@ribolov.local",
+    "ana": "ana.stojanovic@ribolov.local",
+    "stefan": "stefan.djordjevic@ribolov.local",
+    "milica": "milica.kovacevic@ribolov.local",
+    "luka": "luka.nikolic@ribolov.local",
+}
+
+# (lokacija, {korisnik: ocena}) – autor nikad ne ocenjuje svoju lokaciju.
+# Jedna lokacija namerno nema ocena, da se vidi i taj prikaz.
+DEMO_RATINGS = [
+    ("Dunav kod Banatske Palanke", {"nikola": 5, "ana": 4, "jelena": 5, "stefan": 4}),
+    ("Srebrno jezero – plaža", {"ana": 5, "milica": 4, "luka": 3}),
+    ("Kanal DTD kod Bačkog Jarka", {"marko": 3, "nikola": 4}),
+    ("Tisa kod Titela", {"dragan": 5, "stefan": 5, "luka": 4}),
+    ("Šljunkara Ada Ciganlija", {"nikola": 2, "milica": 3}),
+]
+
+# (lokacija, [korisnici koji su je dodali u omiljene])
+DEMO_FAVORITES = [
+    ("Dunav kod Banatske Palanke", ["nikola", "ana", "jelena"]),
+    ("Srebrno jezero – plaža", ["ana", "luka"]),
+    ("Tisa kod Titela", ["stefan"]),
+    ("Bokokotorski zaliv – Perast", ["milica", "marko"]),
+]
+
+# (lokacija, korisnik, naslov, tekst, pre koliko dana) – komentarisati sme i autor.
+DEMO_COMMENTS = [
+    ("Dunav kod Banatske Palanke", "nikola", "Odličan smuđ",
+     "Bio sam prošle subote, dva smuđa oko 2 kg na gumenu varalicu.", 6),
+    ("Dunav kod Banatske Palanke", "marko", "Vodostaj",
+     "Kad je Dunav visok, bolje je pecati bliže obali, u zavetrini.", 4),
+    ("Srebrno jezero – plaža", "ana", "Super za decu",
+     "Plitko i mirno, deca su uhvatila nekoliko babuški.", 3),
+    ("Tisa kod Titela", "stefan", "Som od 18 kg",
+     "Bućkanje radi, ali tek posle ponoći. Ponesite jaku lampu.", 2),
+    ("Kanal DTD kod Bačkog Jarka", "marko", "Gužva vikendom",
+     "Subotom je dosta ribolovaca kod mosta, bolje doći radnim danom.", 1),
+]
+
+
+def _seed_ratings(users: dict, locations: dict, result: SeedResult) -> None:
+    for name, ratings in DEMO_RATINGS:
+        location = locations[name]
+        for short, value in ratings.items():
+            user = users[_U[short]]
+            if user.id == location.author_id:  # greška u DEMO_RATINGS, ne u bazi
+                raise ValueError(f"Autor ne ocenjuje svoju lokaciju: {name}")
+            if LocationRating.query.filter_by(location_id=location.id, user_id=user.id).first():
+                result.skipped.append(f"ocena {short} za {name}")
+                continue
+            db.session.add(LocationRating(location_id=location.id, user_id=user.id, value=value))
+            result.created.append(f"ocena {short} za {name}")
+
+
+def _seed_favorites(users: dict, locations: dict, result: SeedResult) -> None:
+    for name, shorts in DEMO_FAVORITES:
+        location = locations[name]
+        for short in shorts:
+            user = users[_U[short]]
+            if LocationFavorite.query.filter_by(location_id=location.id, user_id=user.id).first():
+                result.skipped.append(f"omiljena {name} za {short}")
+                continue
+            db.session.add(LocationFavorite(location_id=location.id, user_id=user.id))
+            result.created.append(f"omiljena {name} za {short}")
+
+
+def _seed_comments(users: dict, locations: dict, result: SeedResult) -> None:
+    now = _utc_now().replace(microsecond=0)
+    for name, short, title, text, days_ago in DEMO_COMMENTS:
+        location = locations[name]
+        user = users[_U[short]]
+        exists = LocationComment.query.filter_by(
+            location_id=location.id, user_id=user.id, title=title
+        ).first()
+        if exists:
+            result.skipped.append(f"komentar \"{title}\"")
+            continue
+        created_at = now - timedelta(days=days_ago)
+        db.session.add(LocationComment(
+            location_id=location.id, user_id=user.id, title=title, text=text,
+            created_at=created_at, updated_at=created_at,
+        ))
+        result.created.append(f"komentar \"{title}\"")
