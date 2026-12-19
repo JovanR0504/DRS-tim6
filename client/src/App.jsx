@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import { ROLES } from './auth/roles.js'
+import LocationListPage from './pages/LocationListPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
@@ -18,7 +19,7 @@ export default function App() {
         {/* Javne stranice (i neprijavljeni) */}
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
-        <Route path="locations" element={<PlaceholderPage title="Lokacije" owner="C" />} />
+        <Route path="locations" element={<LocationListPage />} />
         <Route path="locations/:id" element={<PlaceholderPage title="Detalji lokacije" owner="C" />} />
 
         {/* Bilo koji prijavljen korisnik */}
