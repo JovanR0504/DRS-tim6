@@ -31,8 +31,10 @@ export default function App() {
 
         {/* Samo autor (izmenu tuđe lokacije odbija Engine sa 403) */}
         <Route element={<ProtectedRoute roles={[ROLES.AUTHOR]} />}>
-          <Route path="locations/new" element={<LocationFormPage />} />
-          <Route path="locations/:id/edit" element={<LocationFormPage />} />
+          {/* Različit key: bez njega React pri prelasku sa izmene na novu lokaciju (i obrnuto)
+              zadržava stanje iste komponente, pa forma ostane popunjena starim podacima. */}
+          <Route path="locations/new" element={<LocationFormPage key="new" />} />
+          <Route path="locations/:id/edit" element={<LocationFormPage key="edit" />} />
         </Route>
 
         {/* Samo administrator */}

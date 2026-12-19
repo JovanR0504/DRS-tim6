@@ -188,7 +188,7 @@ def test_list_filters(db_client, author, make_user, create):
     assert names("q=%25") == []  # % se traži kao znak, a ne kao "bilo šta"
 
 
-@pytest.mark.parametrize("query", ["water_type=bara", "difficulty=lako", "author_id=abc"])
+@pytest.mark.parametrize("query", ["water_type=bara", "difficulty=lako", "author_id=abc", "author_id=²"])
 def test_list_rejects_invalid_filter(db_client, query):
     assert db_client.get(f"{URL}?{query}").status_code == 400
 
@@ -237,6 +237,18 @@ def test_update_can_change_only_letter_case_of_fish(db_client, author, create, a
 
     assert response.status_code == 200
     assert response.get_json()["location"]["fish_species"] == ["Šaran"]
+
+
+@pytest.mark.parametrize("old, new", [("saran", "šaran"), ("smud", "Smuđ"), ("štuka", "stuka")])
+def test_update_can_fix_diacritics_in_fish(db_client, author, create, auth_header, old, new):
+    # Baza ne razlikuje kvačice, pa ispravka mora da promeni isti red, a ne da doda novi.
+    location_id = create(author, fish_species=[old, "som"]).get_json()["location"]["id"]
+
+    response = db_client.patch(f"{URL}/{location_id}", json={"fish_species": [new, "som"]},
+                               headers=auth_header(author))
+
+    assert response.status_code == 200
+    assert response.get_json()["location"]["fish_species"] == [new, "som"]
 
 
 def test_other_author_cannot_update(db_client, author, make_user, create, auth_header):
