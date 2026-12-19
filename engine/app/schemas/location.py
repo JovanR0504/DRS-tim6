@@ -151,6 +151,7 @@ class LocationSchema(Schema):
     permit_required = fields.Boolean()
     average_rating = fields.Method("_average")
     rating_count = fields.Integer()
+    favorite_count = fields.Integer()
     created_at = fields.DateTime(format="%Y-%m-%dT%H:%M:%S")
     updated_at = fields.DateTime(format="%Y-%m-%dT%H:%M:%S")
 
