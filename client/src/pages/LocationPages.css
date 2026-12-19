@@ -117,3 +117,170 @@
   background: #e3edf0;
   color: var(--color-primary-dark);
 }
+
+/* --- Detalji lokacije --- */
+.location-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.location-detail h1 {
+  margin: 0;
+}
+
+.location-detail p {
+  margin: 0.25rem 0;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.location-detail-image {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.detail-columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 700px) {
+  .detail-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.details dt {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.text-block h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.3rem;
+}
+
+.text-block p {
+  margin: 0 0 1rem;
+  white-space: pre-line; /* novi redovi iz teksta autora */
+}
+
+/* --- Ocena i omiljene --- */
+.label {
+  font-weight: 600;
+}
+
+.stars {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.star {
+  background: none;
+  color: #c9d3d7;
+  font-size: 1.8rem;
+  line-height: 1;
+  padding: 0 0.1rem;
+}
+
+.star.filled {
+  color: #e6a700;
+}
+
+.star:hover:not(:disabled) {
+  background: none;
+  color: #f0b90b;
+}
+
+/* Dugme koje izgleda kao link (npr. "Povuci ocenu", "Izmeni") */
+.link-button {
+  background: none;
+  color: var(--color-primary);
+  padding: 0;
+  text-decoration: underline;
+}
+
+.link-button:hover:not(:disabled) {
+  background: none;
+  color: var(--color-primary-dark);
+}
+
+.link-button.danger {
+  color: var(--color-error);
+}
+
+.favorite-panel .btn-secondary {
+  color: var(--color-primary);
+  width: 100%;
+}
+
+.favorite-panel .favorite-on {
+  color: #c0392b;
+}
+
+/* --- Komentari --- */
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.comments h2 {
+  margin: 0.5rem 0 0;
+}
+
+.comment-form {
+  max-width: none;
+}
+
+.comment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.comment-text {
+  white-space: pre-line;
+  margin: 0.5rem 0;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 1rem;
+}
