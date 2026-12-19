@@ -1,0 +1,20 @@
+/* Stil stranica za prijavu i registraciju (LoginPage, RegisterPage). */
+
+.auth-page {
+  max-width: 480px;
+  margin: 1rem auto;
+}
+
+.auth-page .form {
+  max-width: none;
+}
+
+/* Objašnjenje ispod polja (npr. pravila za lozinku) – bliže polju iznad. */
+.auth-page .hint {
+  margin: -0.6rem 0 0;
+  font-size: 0.85rem;
+}
+
+.auth-page .form p {
+  margin: 0;
+}
