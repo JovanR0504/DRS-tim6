@@ -1,8 +1,21 @@
 """Ribolovna lokacija (tabela `locations`) i njene ciljne ribe (tabela `location_fish`)."""
 import enum
+import unicodedata
 
 from app.extensions import db
 from app.models.user import _enum_values, _utc_now
+
+
+def _fish_key(name: str) -> str:
+    """Naziv ribe bez kvačica i velikih slova: "Šaran" → "saran", "smuđ" → "smud".
+
+    Tako i MySQL poredi nazive (kolacija utf8mb4_0900_ai_ci), pa Python i baza
+    isto odlučuju da li su dva naziva ista riba.
+    """
+    # NFD razdvaja slovo i kvačicu (š → s + ˇ); "Mn" su same kvačice, njih izbacujemo.
+    letters = unicodedata.normalize("NFD", name.casefold())
+    without_marks = "".join(c for c in letters if unicodedata.category(c) != "Mn")
+    return without_marks.replace("đ", "d")  # đ je posebno slovo, NFD ga ne razdvaja
 
 
 class WaterType(str, enum.Enum):
@@ -93,11 +106,11 @@ class Location(db.Model):
         Riba koja ostaje zadržava svoj red u bazi. Kada bi se pravio nov red, SQLAlchemy
         bi upisao novi pre brisanja starog i prekršio unique (location_id, species).
         """
-        existing = {f.species.casefold(): f for f in self.fish}
+        existing = {_fish_key(f.species): f for f in self.fish}
         new_fish = []
         for name in names:
-            fish = existing.pop(name.casefold(), None) or LocationFish()
-            fish.species = name  # može se promeniti samo veličina slova
+            fish = existing.pop(_fish_key(name), None) or LocationFish()
+            fish.species = name  # mogu se promeniti veličina slova i kvačice
             new_fish.append(fish)
         self.fish = new_fish
 

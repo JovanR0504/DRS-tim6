@@ -59,7 +59,8 @@ def _parse_filters():
     except ValueError:
         return None, (jsonify(error="Neispravan tip vode ili težina u filteru."), 400)
     if args.get("author_id"):
-        if not args["author_id"].isdigit():
+        # isdecimal, ne isdigit: isdigit prihvata i "²", na kome int() puca (500)
+        if not args["author_id"].isdecimal():
             return None, (jsonify(error="author_id mora biti ceo broj."), 400)
         filters["author_id"] = int(args["author_id"])
     return filters, None
