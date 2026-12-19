@@ -2,8 +2,10 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import { ROLES } from './auth/roles.js'
+import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
 
 // Sve rute aplikacije na jednom mestu.
 // Nova stranica: napravi komponentu u src/pages/ i zameni odgovarajući PlaceholderPage.
@@ -14,8 +16,8 @@ export default function App() {
         <Route index element={<Navigate to="/locations" replace />} />
 
         {/* Javne stranice (i neprijavljeni) */}
-        <Route path="login" element={<PlaceholderPage title="Prijava" owner="A" />} />
-        <Route path="register" element={<PlaceholderPage title="Registracija" owner="A" />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
         <Route path="locations" element={<PlaceholderPage title="Lokacije" owner="C" />} />
         <Route path="locations/:id" element={<PlaceholderPage title="Detalji lokacije" owner="C" />} />
 
