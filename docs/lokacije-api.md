@@ -73,6 +73,7 @@ Sva polja iz tela zahteva, plus:
   "average_rating": 4.33,
   "rating_count": 3,
   "favorite_count": 5,
+  "comment_count": 2,
   "created_at": "2026-12-16T18:00:00",
   "updated_at": "2026-12-16T18:00:00"
 }
@@ -106,6 +107,32 @@ Sva polja iz tela zahteva, plus:
 - Autor ne dodaje sopstvenu lokaciju u omiljene (`403`): specifikacija kaže „ostali korisnici“, a broj
   omiljenih utiče na listu najpopularnijih lokacija.
 
+## Komentari
+| Metod i putanja | Ko sme | Telo zahteva | Uspešan odgovor |
+|---|---|---|---|
+| `GET /api/locations/<id>/comments` | svi (i neprijavljeni) | — | `200` + `{"comments": [<Komentar>, ...]}`, najnoviji prvi |
+| `POST /api/locations/<id>/comments` | prijavljen (i autor lokacije) | `{"title", "text"}` | `201` + `{"comment": <Komentar>}` |
+| `PATCH /api/comments/<id>` | onaj ko je napisao komentar | samo polja koja se menjaju | `200` + `{"comment": <Komentar>}` |
+| `DELETE /api/comments/<id>` | onaj ko je napisao komentar, ili admin | — | `200` + `{"message": "..."}` |
+
+- `title`: 1–100 karaktera, `text`: 1–2000 karaktera; razmaci na krajevima se uklanjaju.
+- Admin sme da obriše bilo koji komentar (neprimeren sadržaj), ali ne i da ga menja.
+- Slika komentara (opciono) i imejl autoru lokacije dolaze u sledećem koraku.
+
+`<Komentar>`:
+```json
+{
+  "id": 7,
+  "location_id": 1,
+  "user": {"id": 5, "first_name": "Ana", "last_name": "Stojanović", "profile_image": null},
+  "title": "Odlično mesto",
+  "text": "Uhvatio sam tri šarana.",
+  "image": null,
+  "created_at": "2026-12-19T14:00:00",
+  "updated_at": "2026-12-19T14:00:00"
+}
+```
+
 ## Greške
 | Status | Kada |
 |---|---|
@@ -115,6 +142,6 @@ Sva polja iz tela zahteva, plus:
 | `404` | lokacija ne postoji |
 
 ## Brisanje
-- Brisanje lokacije briše i njenu sliku sa diska, njene ribe, ocene i oznake „omiljena“ (a kasnije i komentare) – `ON DELETE CASCADE`.
+- Brisanje lokacije briše i njenu sliku sa diska, njene ribe, ocene i oznake „omiljena“ i komentare – `ON DELETE CASCADE`.
 - Dogovor sa B: kada admin obriše autora, brišu se i sve njegove lokacije.
-- Kada se obriše bilo koji korisnik, brišu se i njegove ocene i omiljene (prosek i broj omiljenih se menjaju).
+- Kada se obriše bilo koji korisnik, brišu se i njegove ocene, omiljene i komentari.
