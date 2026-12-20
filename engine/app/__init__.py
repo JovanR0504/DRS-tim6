@@ -16,6 +16,10 @@ def create_app(config_class=Config) -> Flask:
     init_redis(app)
     client_url = app.config["CLIENT_URL"]
     cors.init_app(app, resources={r"/api/*": {"origins": [client_url]}})
+    # WebSocket događaji se uvoze PRE init_app: tako ih SocketIO pamti i dodaje
+    # svakoj novoj aplikaciji (testovi prave više aplikacija).
+    from app import sockets  # noqa: F401
+
     socketio.init_app(app, cors_allowed_origins=[client_url], async_mode="threading")
 
     # Modeli moraju biti uvezeni da bi ih Flask-Migrate video

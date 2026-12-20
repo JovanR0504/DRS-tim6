@@ -3,6 +3,7 @@ from app.extensions import db
 from app.models import AuthorRequest, RequestStatus, Role, User
 from app.models.user import _utc_now
 from app.services import email_service
+from app.sockets import notify_author_requests_changed
 
 
 class PendingRequestExistsError(Exception):
@@ -33,6 +34,8 @@ def submit(user: User) -> AuthorRequest:
     author_request = AuthorRequest(user_id=user.id)
     db.session.add(author_request)
     db.session.commit()
+    # Posle commit-a, da admin pri ponovnom učitavanju liste zaista vidi promenu.
+    notify_author_requests_changed()
     return author_request
 
 
@@ -70,6 +73,7 @@ def approve(request_id: int) -> AuthorRequest:
     db.session.commit()
     # Tek posle commit-a: ne javlja se odluka koja nije sačuvana.
     email_service.notify_author_decision(author_request)
+    notify_author_requests_changed()  # i drugim adminima zahtev nestaje sa liste
     return author_request
 
 
@@ -80,4 +84,5 @@ def reject(request_id: int, reason: str) -> AuthorRequest:
     author_request.decided_at = _utc_now()
     db.session.commit()
     email_service.notify_author_decision(author_request)
+    notify_author_requests_changed()  # i drugim adminima zahtev nestaje sa liste
     return author_request
