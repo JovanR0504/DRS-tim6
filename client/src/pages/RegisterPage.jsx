@@ -5,31 +5,17 @@ import { useAuth } from '../auth/AuthContext.js'
 import FormField from '../components/FormField.jsx'
 import './AuthPages.css'
 import {
-  collectErrors,
-  email,
-  maxLength,
-  password,
-  pastDate,
-  required,
-} from '../utils/validation.js'
+  ADDRESS_FIELDS,
+  GENDERS,
+  NAME_FIELDS,
+  checkUserFields,
+  focusFirstError,
+} from '../users/userFields.js'
+import { today } from '../utils/dates.js'
+import { collectErrors, password } from '../utils/validation.js'
 
 // Registracija (POST /api/auth/register). Nov korisnik je uvek ribolovac.
 // Posle uspešne registracije korisnik se odmah prijavljuje istim podacima.
-
-const GENDERS = [
-  { value: 'male', label: 'Muški' },
-  { value: 'female', label: 'Ženski' },
-  { value: 'other', label: 'Drugo' },
-]
-
-// Tekstualna polja i najveća dužina – isto kao RegisterSchema na serveru.
-const TEXT_FIELDS = [
-  { name: 'first_name', label: 'Ime', max: 50, autoComplete: 'given-name' },
-  { name: 'last_name', label: 'Prezime', max: 50, autoComplete: 'family-name' },
-  { name: 'country', label: 'Država', max: 60, autoComplete: 'country-name' },
-  { name: 'street', label: 'Ulica', max: 100, autoComplete: 'address-line1' },
-  { name: 'street_number', label: 'Broj', max: 10, autoComplete: 'off' },
-]
 
 const EMPTY_FORM = {
   first_name: '',
@@ -44,16 +30,7 @@ const EMPTY_FORM = {
   street_number: '',
 }
 
-// Današnji datum (lokalni) kao "YYYY-MM-DD", za max na izboru datuma.
-function today() {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
-}
-
-// Redosled polja na formi: posle greške kursor ide na prvo pogrešno polje,
-// da korisnik vidi grešku i kada je ona van ekrana (forma je duga).
+// Redosled polja na formi, za fokus na prvo pogrešno polje.
 const FIELD_ORDER = [
   'first_name',
   'last_name',
@@ -67,25 +44,14 @@ const FIELD_ORDER = [
   'street_number',
 ]
 
-function focusFirstError(errors) {
-  const first = FIELD_ORDER.find((name) => errors[name])
-  if (first) document.getElementById(first)?.focus()
-}
-
 function validate(form) {
-  const checks = {
-    email: email(form.email),
+  return collectErrors({
+    ...checkUserFields(form),
     password: password(form.password),
     // Potvrda lozinke postoji samo na klijentu; server je ne dobija.
     password_confirm:
       form.password_confirm === form.password ? null : 'Lozinke se ne poklapaju.',
-    date_of_birth: pastDate(form.date_of_birth),
-    gender: form.gender ? null : 'Izaberite pol.',
-  }
-  for (const field of TEXT_FIELDS) {
-    checks[field.name] = required(form[field.name]) || maxLength(form[field.name], field.max)
-  }
-  return collectErrors(checks)
+  })
 }
 
 export default function RegisterPage() {
@@ -112,7 +78,7 @@ export default function RegisterPage() {
     const found = validate(form)
     if (Object.keys(found).length) {
       setErrors(found)
-      focusFirstError(found)
+      focusFirstError(found, FIELD_ORDER)
       return
     }
 
@@ -129,7 +95,7 @@ export default function RegisterPage() {
       const serverErrors = err.status === 409 ? { email: err.message } : err.fields
       if (err.status !== 409) setServerError(err.message)
       setErrors(serverErrors)
-      focusFirstError(serverErrors)
+      focusFirstError(serverErrors, FIELD_ORDER)
       setSubmitting(false)
       return
     }
@@ -167,7 +133,7 @@ export default function RegisterPage() {
           </div>
         )}
 
-        {TEXT_FIELDS.slice(0, 2).map((field) => (
+        {NAME_FIELDS.map((field) => (
           <FormField key={field.name} id={field.name} label={field.label} error={errors[field.name]}>
             <input type="text" autoComplete={field.autoComplete} {...inputProps(field.name)} />
           </FormField>
@@ -201,7 +167,7 @@ export default function RegisterPage() {
           </select>
         </FormField>
 
-        {TEXT_FIELDS.slice(2).map((field) => (
+        {ADDRESS_FIELDS.map((field) => (
           <FormField key={field.name} id={field.name} label={field.label} error={errors[field.name]}>
             <input type="text" autoComplete={field.autoComplete} {...inputProps(field.name)} />
           </FormField>
