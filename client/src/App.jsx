@@ -2,16 +2,19 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import { ROLES } from './auth/roles.js'
+import AdminAuthorRequestsPage from './pages/AdminAuthorRequestsPage.jsx'
+import AdminUsersPage from './pages/AdminUsersPage.jsx'
 import LocationDetailPage from './pages/LocationDetailPage.jsx'
 import LocationFormPage from './pages/LocationFormPage.jsx'
 import LocationListPage from './pages/LocationListPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
-import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
 // Sve rute aplikacije na jednom mestu.
-// Nova stranica: napravi komponentu u src/pages/ i zameni odgovarajući PlaceholderPage.
+// Nova stranica: napravi komponentu u src/pages/ i dodaj rutu ovde (dok nije gotova,
+// može privremeno <PlaceholderPage title="..." owner="..." />).
 export default function App() {
   return (
     <Routes>
@@ -26,7 +29,7 @@ export default function App() {
 
         {/* Bilo koji prijavljen korisnik */}
         <Route element={<ProtectedRoute />}>
-          <Route path="profile" element={<PlaceholderPage title="Moj profil" owner="B" />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
 
         {/* Samo autor (izmenu tuđe lokacije odbija Engine sa 403) */}
@@ -39,8 +42,8 @@ export default function App() {
 
         {/* Samo administrator */}
         <Route path="admin" element={<ProtectedRoute roles={[ROLES.ADMIN]} />}>
-          <Route path="users" element={<PlaceholderPage title="Korisnici" owner="B" />} />
-          <Route path="author-requests" element={<PlaceholderPage title="Zahtevi za autora" owner="B" />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="author-requests" element={<AdminAuthorRequestsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

@@ -18,8 +18,9 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | Admin: lista i brisanje korisnika (11.12.) | B | `main` | backend; rute i pravilo za strane ključeve u [`admin-api.md`](admin-api.md) |
 | Imejl o odluci u zasebnom procesu (`email-worker` + Mailpit) (14.12.) | B | `main` | `email_service.enqueue(...)` mogu da koriste i drugi; vidi [`imejl.md`](imejl.md) |
 | Podaci za demo: `flask seed` (admin, 3 autora, 5 ribolovaca, zahtevi u sva 3 stanja) (16.12.) | A | `main` | lozinka `Ribolov123`; svako dodaje svoje podatke u `app/seed.py` |
-| React + Vite osnova: rutiranje, layout, API klijent sa JWT-om, zaštićene rute po ulozi, Dockerfile klijenta (18.12.) | D | `feature/client-osnova` (PR) | uputstvo u [`client/README.md`](../client/README.md); stranice su za sada privremene (`PlaceholderPage`) |
-| Stranice Prijava i Registracija (`/login`, `/register`) (19.12.) | A | `feature/login-register` (PR) | posle prijave vraća na započetu stranicu; poruke za 401, 429 (blokada) i nedostupan server; posle registracije odmah prijavljen; `components/FormField.jsx` mogu da koriste svi |
+| React + Vite osnova: rutiranje, layout, API klijent sa JWT-om, zaštićene rute po ulozi, Dockerfile klijenta (18.12.) | D | `main` | uputstvo u [`client/README.md`](../client/README.md) |
+| Stranice Prijava i Registracija (`/login`, `/register`) (19.12.) | A | `main` | posle prijave vraća na započetu stranicu; poruke za 401, 429 (blokada) i nedostupan server; posle registracije odmah prijavljen; `components/FormField.jsx` mogu da koriste svi |
+| Stranice Korisnici i Zahtevi za autora (admin) i Moj profil (`/admin/users`, `/admin/author-requests`, `/profile`) (20.12.) | A (deo B) | `feature/stranice-korisnici` | zajednička polja korisnika u `client/src/users/userFields.js` (koristi ih i registracija); `formatDateTime` u `utils/dates.js` i `users/Avatar.jsx` mogu da koriste svi |
 
 ## U toku
 | Šta | Ko | Grana |
@@ -46,4 +47,4 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
   – primer u [`profil-api.md`](profil-api.md).
 
 ## Rokovi
-- **21.12.** kontrolna tačka: autentifikacija, upravljanje korisnicima, ribolovne lokacije.
+- **23.12.** kontrolna tačka: autentifikacija, upravljanje korisnicima, ribolovne lokacije.
