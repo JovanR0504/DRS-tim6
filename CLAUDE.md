@@ -22,7 +22,7 @@ Klijent priča **samo** sa Engine-om (REST + WebSocket). Samo Engine pristupa ba
 ## Tehnologije (ne menjati bez dogovora tima)
 - `engine/`: Python 3.11, Flask, Flask-SQLAlchemy + Flask-Migrate, PyMySQL, redis-py,
   Flask-JWT-Extended, Flask-SocketIO, Flask-CORS, marshmallow, pipenv
-- `client/`: React + Vite, obični CSS
+- `client/`: React + Vite, obični CSS, socket.io-client (WebSocket)
 - Baza: MySQL 8 (SQLite je zabranjen specifikacijom). Keš: Redis 7.
 - **Nove biblioteke se ne dodaju bez pitanja.** Predloži biblioteku i obrazloži, pa čekaj odobrenje.
 
@@ -34,6 +34,7 @@ Klijent priča **samo** sa Engine-om (REST + WebSocket). Samo Engine pristupa ba
 - `app/schemas/` – marshmallow šeme (validacija ulaza, oblik izlaza)
 - `app/routes/` – blueprint-i, svi pod `/api/...`, registrovani u `routes/__init__.py`
 - `app/services/` – poslovna logika; rute su tanke i pozivaju servise
+- `app/sockets.py` – WebSocket: povezivanje, sobe i obaveštenja
 - `app/workers/` – posao u zasebnim procesima (imejl, PDF, ocena prognoze)
 
 ## Zahtevi asistenata (detalji u `docs/odgovori-asistenata.md`)

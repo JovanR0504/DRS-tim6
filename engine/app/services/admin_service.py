@@ -2,6 +2,7 @@
 from app.extensions import db
 from app.models import Role, User
 from app.services import image_service
+from app.sockets import notify_author_requests_changed
 
 
 class UserNotFoundError(Exception):
@@ -32,3 +33,4 @@ def delete_user(user_id: int) -> None:
     db.session.commit()
     # Slika se briše tek kada je brisanje iz baze uspelo.
     image_service.delete_image(image)
+    notify_author_requests_changed()  # sa nalogom su obrisani i njegovi zahtevi

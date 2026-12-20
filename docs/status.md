@@ -20,12 +20,12 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | Podaci za demo: `flask seed` (admin, 3 autora, 5 ribolovaca, zahtevi u sva 3 stanja) (16.12.) | A | `main` | lozinka `Ribolov123`; svako dodaje svoje podatke u `app/seed.py` |
 | React + Vite osnova: rutiranje, layout, API klijent sa JWT-om, zaštićene rute po ulozi, Dockerfile klijenta (18.12.) | D | `main` | uputstvo u [`client/README.md`](../client/README.md) |
 | Stranice Prijava i Registracija (`/login`, `/register`) (19.12.) | A | `main` | posle prijave vraća na započetu stranicu; poruke za 401, 429 (blokada) i nedostupan server; posle registracije odmah prijavljen; `components/FormField.jsx` mogu da koriste svi |
-| Stranice Korisnici i Zahtevi za autora (admin) i Moj profil (`/admin/users`, `/admin/author-requests`, `/profile`) (20.12.) | A (deo B) | `feature/stranice-korisnici` | zajednička polja korisnika u `client/src/users/userFields.js` (koristi ih i registracija); `formatDateTime` u `utils/dates.js` i `users/Avatar.jsx` mogu da koriste svi |
+| Stranice Korisnici i Zahtevi za autora (admin) i Moj profil (`/admin/users`, `/admin/author-requests`, `/profile`) (20.12.) | A (deo B) | `main` | zajednička polja korisnika u `client/src/users/userFields.js` (koristi ih i registracija); `formatDateTime` u `utils/dates.js` i `users/Avatar.jsx` mogu da koriste svi |
+| WebSocket: admin vidi zahteve za autora u realnom vremenu (20.12.) | A (deo B) | `feature/websocket-zahtevi` | opis u [`zahtevi-za-autora-api.md`](zahtevi-za-autora-api.md); **nova biblioteka `socket.io-client`: pokreni `npm install` u `client`**; sobe i povezivanje u `engine/app/sockets.py` mogu da koriste i drugi |
 
 ## U toku
 | Šta | Ko | Grana |
 |---|---|---|
-| WebSocket: admin vidi zahteve za autora u realnom vremenu | B | — |
 | Ribolovne lokacije (CRUD, ocene, omiljene, komentari) | C | — |
 
 ## Spremno za korišćenje od strane drugih

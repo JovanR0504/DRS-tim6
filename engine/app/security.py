@@ -12,8 +12,11 @@ from datetime import datetime, timezone
 from functools import wraps
 
 from flask import jsonify
+from flask_jwt_extended import decode_token
 from flask_jwt_extended import get_current_user as _jwt_current_user
 from flask_jwt_extended import verify_jwt_in_request
+from flask_jwt_extended.exceptions import JWTExtendedException
+from jwt.exceptions import PyJWTError
 
 from app.extensions import db, get_redis, jwt
 from app.models import Role, User
@@ -51,6 +54,23 @@ def get_current_user() -> User:
     """Prijavljeni korisnik. Koristi se samo u rutama zaštićenim sa
     @jwt_required() ili @role_required(...)."""
     return _jwt_current_user()
+
+
+def get_user_from_token(token) -> User | None:
+    """Korisnik za dati token, ili None ako token ne važi.
+
+    Za WebSocket: tamo nema Authorization zaglavlja, pa @jwt_required() ne može da se
+    koristi. Proverava isto: potpis i rok, crnu listu i da li nalog još postoji.
+    """
+    if not isinstance(token, str):
+        return None
+    try:
+        payload = decode_token(token)  # potpis i rok važenja
+    except (PyJWTError, JWTExtendedException):
+        return None
+    if _is_token_revoked(None, payload):
+        return None
+    return _load_user(None, payload)
 
 
 def role_required(*roles: Role):

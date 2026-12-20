@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api/client.js'
+import { createSocket } from '../api/socket.js'
 import FormField from '../components/FormField.jsx'
 import Avatar from '../users/Avatar.jsx'
 import { REQUEST_STATUSES } from '../users/requestStatus.js'
@@ -9,27 +10,47 @@ import './UserPages.css'
 
 // Admin: zahtevi za ulogu autora (docs/zahtevi-za-autora-api.md).
 // Zahtev na čekanju se odobrava ili odbija uz razlog; korisniku o tome stiže imejl.
+// Lista je uvek sveža: kada se neki zahtev pošalje ili reši, Engine to javi preko WebSocket-a.
 export default function AdminAuthorRequestsPage() {
   const [status, setStatus] = useState('pending')
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [error, setError] = useState('') // greška pri odobravanju ili odbijanju
   const [message, setMessage] = useState('')
+  const [connected, setConnected] = useState(true)
+  // Svaka promena ovog broja ponovo učitava listu (vidi useEffect ispod).
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
-    // Ako admin brzo promeni filter, odgovor starog zahteva se zanemaruje.
+    const reload = () => setVersion((current) => current + 1)
+    const socket = createSocket()
+    // I pri (ponovnom) povezivanju: dok veze nije bilo, obaveštenja su mogla da promaknu.
+    socket.on('connect', () => {
+      setConnected(true)
+      reload()
+    })
+    socket.on('author_requests_changed', reload)
+    socket.on('disconnect', () => setConnected(false))
+    socket.on('connect_error', () => setConnected(false))
+    return () => socket.disconnect()
+  }, [])
+
+  useEffect(() => {
+    // Ako u međuvremenu krene novo učitavanje, odgovor starog se zanemaruje.
     let ignore = false
     async function load() {
-      setLoading(true)
-      setError('')
       try {
         const data = await api.get(`/api/admin/author-requests?status=${status}`)
-        if (!ignore) setRequests(data.requests)
+        if (!ignore) {
+          setRequests(data.requests)
+          setLoadError('')
+        }
       } catch (err) {
         if (!(err instanceof ApiError)) throw err
         if (!ignore) {
           setRequests([])
-          setError(err.message)
+          setLoadError(err.message)
         }
       }
       if (!ignore) setLoading(false)
@@ -38,7 +59,7 @@ export default function AdminAuthorRequestsPage() {
     return () => {
       ignore = true
     }
-  }, [status])
+  }, [status, version])
 
   function removeRequest(id) {
     setRequests((current) => current.filter((r) => r.id !== id))
@@ -67,7 +88,12 @@ export default function AdminAuthorRequestsPage() {
 
   return (
     <section>
-      <h1>Zahtevi za autora</h1>
+      <h1>Zahtevi za autora{!loading && !loadError && ` (${requests.length})`}</h1>
+      {!connected && (
+        <p className="muted" role="status">
+          Veza uživo je prekinuta, novi zahtevi se trenutno ne pojavljuju sami.
+        </p>
+      )}
 
       <div className="field user-filter">
         <label htmlFor="status">Status</label>
@@ -76,6 +102,8 @@ export default function AdminAuthorRequestsPage() {
           value={status}
           onChange={(event) => {
             setStatus(event.target.value)
+            setLoading(true)
+            setError('')
             setMessage('')
           }}
         >
@@ -85,11 +113,12 @@ export default function AdminAuthorRequestsPage() {
         </select>
       </div>
 
+      {loadError && <p className="alert alert-error" role="alert">{loadError}</p>}
       {error && <p className="alert alert-error" role="alert">{error}</p>}
       {message && <p className="alert alert-success" role="status">{message}</p>}
 
       {loading && <p className="muted">Učitavanje...</p>}
-      {!loading && !error && requests.length === 0 && (
+      {!loading && !loadError && requests.length === 0 && (
         <p className="muted">
           {status === 'pending' ? 'Nema zahteva na čekanju.' : 'Nema zahteva sa ovim statusom.'}
         </p>
