@@ -13,7 +13,7 @@ from datetime import date, timedelta
 
 from app.extensions import db
 from app.models import (
-    AuthorRequest, Difficulty, Gender, Location, LocationComment, LocationFavorite,
+    AuthorRequest, Catch, Difficulty, Gender, Location, LocationComment, LocationFavorite,
     LocationRating, RequestStatus, Role, User, WaterType,
 )
 from app.models.user import _utc_now
@@ -56,6 +56,7 @@ def seed_database(password: str = DEFAULT_PASSWORD) -> SeedResult:
     _seed_ratings(users, locations, result)
     _seed_favorites(users, locations, result)
     _seed_comments(users, locations, result)
+    _seed_catches(users, locations, result)
     db.session.commit()
     return result
 
@@ -291,3 +292,38 @@ def _seed_comments(users: dict, locations: dict, result: SeedResult) -> None:
             created_at=created_at, updated_at=created_at,
         ))
         result.created.append(f"komentar \"{title}\"")
+
+
+# (lokacija, korisnik, vrsta, težina kg, dužina cm, pre koliko dana) – dnevnik ulova (deo B).
+# Prva lokacija ima više ulova, da se vidi rekord; "Šljunkara" namerno nema nijedan.
+DEMO_CATCHES = [
+    ("Dunav kod Banatske Palanke", "nikola", "smuđ", 2.2, 61.0, 6),
+    ("Dunav kod Banatske Palanke", "nikola", "šaran", 6.4, 72.5, 20),
+    ("Dunav kod Banatske Palanke", "jelena", "som", 11.8, 118.0, 12),
+    ("Srebrno jezero – plaža", "ana", "babuška", 0.4, 24.0, 3),
+    ("Srebrno jezero – plaža", "milica", "šaran", 4.1, 61.0, 9),
+    ("Tisa kod Titela", "stefan", "som", 18.4, 142.0, 2),
+    ("Tisa kod Titela", "dragan", "štuka", 5.3, 81.5, 15),
+    ("Kanal DTD kod Bačkog Jarka", "marko", "bandar", 1.1, 43.0, 7),
+]
+
+
+def _seed_catches(users: dict, locations: dict, result: SeedResult) -> None:
+    today = date.today()
+    for name, short, species, weight, length, days_ago in DEMO_CATCHES:
+        location = locations[name]
+        user = users[_U[short]]
+        caught_on = today - timedelta(days=days_ago)
+        # Bez datuma u proveri: datumi se računaju od danas, pa bi se sutra napravili duplikati.
+        exists = Catch.query.filter_by(
+            location_id=location.id, user_id=user.id, species=species, weight_kg=weight
+        ).first()
+        label = f"ulov {species} ({short}, {name})"
+        if exists:
+            result.skipped.append(label)
+            continue
+        db.session.add(Catch(
+            location_id=location.id, user_id=user.id, species=species,
+            weight_kg=weight, length_cm=length, caught_on=caught_on,
+        ))
+        result.created.append(label)
