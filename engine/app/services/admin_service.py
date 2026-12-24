@@ -1,6 +1,6 @@
 """Admin: pregled i brisanje korisnika."""
 from app.extensions import db
-from app.models import Role, User
+from app.models import Location, Role, User
 from app.services import image_service
 from app.sockets import notify_author_requests_changed
 
@@ -27,10 +27,17 @@ def delete_user(user_id: int) -> None:
     if user.role == Role.ADMIN:
         raise AdminDeleteError()
 
-    image = user.profile_image
-    # Povezane redove (zahtevi za autora) briše baza preko ON DELETE CASCADE.
+    # Slike se pamte pre brisanja, jer posle njega više ne znamo čije su bile:
+    # profil korisnika i slike lokacija koje baza briše zajedno sa autorom.
+    images = [user.profile_image]
+    images += db.session.scalars(
+        db.select(Location.image).where(Location.author_id == user.id, Location.image.is_not(None))
+    ).all()
+
+    # Povezane redove (zahtevi, lokacije, ocene, komentari...) briše baza preko ON DELETE CASCADE.
     db.session.delete(user)
     db.session.commit()
-    # Slika se briše tek kada je brisanje iz baze uspelo.
-    image_service.delete_image(image)
+    # Slike se brišu tek kada je brisanje iz baze uspelo.
+    for image in images:
+        image_service.delete_image(image)
     notify_author_requests_changed()  # sa nalogom su obrisani i njegovi zahtevi

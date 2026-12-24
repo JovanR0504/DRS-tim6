@@ -5,6 +5,7 @@ import pytest
 
 from app.extensions import db
 from app.models import AuthorRequest, Role, User
+from tests.test_locations import valid_payload
 
 USERS = "/api/admin/users"
 
@@ -93,6 +94,39 @@ def test_delete_removes_profile_image(
     db_client.delete(f"{USERS}/{user_id}", headers=admin_header)
 
     assert list(tmp_path.glob("profiles/*")) == []
+
+
+def test_delete_author_removes_location_images(
+    db_client, db_app, make_user, auth_header, admin_header, tmp_path, monkeypatch
+):
+    monkeypatch.setitem(db_app.config, "UPLOAD_FOLDER", str(tmp_path))
+    author = make_user(role=Role.AUTHOR)
+    other = make_user(role=Role.AUTHOR)
+    png = b"\x89PNG\r\n\x1a\nslika"
+
+    def create_location_with_image(user):
+        headers = auth_header(user)
+        created = db_client.post("/api/locations", json=valid_payload(), headers=headers)
+        location_id = created.get_json()["location"]["id"]
+        upload = db_client.put(
+            f"/api/locations/{location_id}/image",
+            data={"image": (io.BytesIO(png), "a.png")},
+            content_type="multipart/form-data",
+            headers=headers,
+        )
+        assert upload.status_code == 200
+        return location_id
+
+    create_location_with_image(author)
+    create_location_with_image(author)
+    kept_id = create_location_with_image(other)
+    assert len(list(tmp_path.glob("locations/*"))) == 3
+
+    db_client.delete(f"{USERS}/{author.id}", headers=admin_header)
+
+    # Obrisane su slike obrisanog autora, a tuđa slika je ostala.
+    kept = db_client.get(f"/api/locations/{kept_id}").get_json()["location"]["image"]
+    assert [p.name for p in tmp_path.glob("locations/*")] == [kept.rsplit("/", 1)[1]]
 
 
 def test_admin_cannot_delete_self(db_client, admin, admin_header):
