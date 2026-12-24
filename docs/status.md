@@ -17,6 +17,7 @@ Ažurira ga onaj ko spoji pull request u `main`. Datum u formatu DD.MM.
 | Zahtev za ulogu autora: slanje, admin lista, odobravanje i odbijanje (11.12.) | B | `main` | backend; rute u [`zahtevi-za-autora-api.md`](zahtevi-za-autora-api.md); **nova migracija** |
 | Admin: lista i brisanje korisnika (11.12.) | B | `main` | backend; rute i pravilo za strane ključeve u [`admin-api.md`](admin-api.md) |
 | Imejl o odluci u zasebnom procesu (`email-worker` + Mailpit) (14.12.) | B | `main` | `email_service.enqueue(...)` mogu da koriste i drugi; vidi [`imejl.md`](imejl.md) |
+| Dnevnik ulova: beleženje, izmena, brisanje, slika, ulovi i rekord lokacije (24.12.) | B | `feature/dnevnik-ulova` | backend; rute u [`dnevnik-ulova-api.md`](dnevnik-ulova-api.md); **nova migracija**; demo ulovi u `flask seed`; **C: pri brisanju lokacije obrisati i slike ulova (uputstvo u dokumentu)** |
 | Podaci za demo: `flask seed` (admin, 3 autora, 5 ribolovaca, zahtevi u sva 3 stanja) (16.12.) | A | `main` | lozinka `Ribolov123`; svako dodaje svoje podatke u `app/seed.py` |
 | React + Vite osnova: rutiranje, layout, API klijent sa JWT-om, zaštićene rute po ulozi, Dockerfile klijenta (18.12.) | D | `main` | uputstvo u [`client/README.md`](../client/README.md) |
 | Stranice Prijava i Registracija (`/login`, `/register`) (19.12.) | A | `main` | posle prijave vraća na započetu stranicu; poruke za 401, 429 (blokada) i nedostupan server; posle registracije odmah prijavljen; `components/FormField.jsx` mogu da koriste svi |
